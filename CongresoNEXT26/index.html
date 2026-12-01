@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Línea de tiempo · Congreso NEXT 2026 · UTXJ</title>
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<a class="skip" href="#timeline">Saltar a la línea de tiempo</a>
+
+<nav class="nav">
+  <div class="wrap navinner">
+    <a class="navbrand" href="#top">
+      <span class="brandmark" aria-hidden="true">N<sup>26</sup></span>
+      <span class="brandtext"><b>NEXT 2026</b><i>Bitácora del congreso · UTXJ</i></span>
+    </a>
+    <div class="navlinks noprint">
+      <a href="#mapa">01 Mapa</a>
+      <a href="#timeline">02 Programa</a>
+      <a href="#reflexiones">03 Reflexiones</a>
+      <a href="#archify">04 Archify</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <div class="wrap heroinner">
+    <div class="herotext">
+      <p class="eyebrow"><span class="pulse" aria-hidden="true"></span>2.º Congreso Internacional · 23 → 27 nov 2026</p>
+      <h1><span class="h1a">CONGRESO</span><span class="h1b">NEXT<em>2026</em></span></h1>
+      <p class="herosub">Universidad Tecnológica de Xicotepec de Juárez</p>
+      <p class="herolead">Línea de tiempo interactiva de actividades, evidencias y aprendizaje.</p>
+    </div>
+
+    <aside class="badge-card" aria-label="Gafete del participante">
+      <span class="lanyard" aria-hidden="true"></span>
+      <div class="badgetop">
+        <img class="herologo" src="assets/img/logo-next-2026.png" alt="Logo 2.º Congreso Internacional NEXT UTXJ 2026">
+      </div>
+      <p class="badgerole">PARTICIPANTE</p>
+      <div class="profile" id="profileBox">
+        <label class="wide">Alumno(a) <input id="pfName" data-profile="name" value="Adrian Rios Gomez" placeholder="Tu nombre"></label>
+        <label>Matrícula <input id="pfId" data-profile="id" value="240165" placeholder="Matrícula"></label>
+        <label>Carrera <input data-profile="career" value="ITIID" title="Ingeniería en Tecnologías de la Información e Innovación Digital"></label>
+        <label class="wide">Cuatrimestre / grupo <input data-profile="group" value="7.º cuatrimestre"></label>
+      </div>
+      <p class="badgecode" aria-hidden="true">NEXT·UTXJ·2026</p>
+    </aside>
+  </div>
+</header>
+
+<main>
+  <section class="scoreboard" aria-label="Resumen">
+    <div class="wrap">
+      <div class="scores">
+        <div class="score"><span class="scorenum" id="stTotal">0</span><span class="scorelbl">Actividades</span></div>
+        <div class="score ok"><span class="scorenum" id="stAsisti">0</span><span class="scorelbl">Asistencias confirmadas</span></div>
+        <div class="score warn"><span class="scorenum" id="stCerrada">0</span><span class="scorelbl">Entrada cerrada</span></div>
+        <div class="score bad"><span class="scorenum" id="stFalta">0</span><span class="scorelbl">Inasistencia / retardo</span></div>
+        <div class="score ev"><span class="scorenum" id="stEvid">0</span><span class="scorelbl">Evidencias cargadas</span></div>
+      </div>
+      <div class="attend" aria-hidden="true">
+        <span class="attendlbl">Asistencia global</span>
+        <span class="attendbar"><i id="stBar"></i></span>
+        <span class="attendpct" id="stPct">0 %</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap mapsec" id="mapa" aria-labelledby="mapTitle">
+    <div class="sechead">
+      <span class="secno">01</span>
+      <h2 id="mapTitle">Mapa de la semana</h2>
+      <p class="muted">Cada marca es una actividad. Pulsa una para ir directo a su ficha.</p>
+    </div>
+    <div class="overview" id="overview"></div>
+    <ul class="legend" aria-label="Leyenda de estados">
+      <li><i class="lg st-asisti"></i>Asistí</li>
+      <li><i class="lg st-cerrada"></i>Entrada cerrada</li>
+      <li><i class="lg st-inasistencia"></i>Inasistencia / retardo</li>
+      <li><i class="lg st-sinconfirmar"></i>Sin confirmar</li>
+      <li><i class="lg taller"></i>Taller</li>
+    </ul>
+  </section>
+
+  <section class="wrap progsec" aria-labelledby="progTitle">
+    <div class="sechead">
+      <span class="secno">02</span>
+      <h2 id="progTitle">Programa y bitácora</h2>
+    </div>
+
+    <div class="toolbar noprint" aria-label="Filtros y herramientas">
+      <div class="search">
+        <span class="searchicon" aria-hidden="true">⌕</span>
+        <input type="search" id="search" placeholder="Buscar actividad, ponente o lugar…" aria-label="Buscar actividades">
+      </div>
+      <div class="filterrow">
+        <span class="filterlbl">Día</span>
+        <div class="chips" id="dayFilters" role="group" aria-label="Filtrar por día"></div>
+      </div>
+      <div class="filterrow">
+        <span class="filterlbl">Estado</span>
+        <div class="chips" id="statusFilters" role="group" aria-label="Filtrar por estado"></div>
+      </div>
+      <div class="tools">
+        <button class="btn ghost" id="exportBtn" title="Descargar respaldo completo (notas + evidencias)">⭳ Exportar JSON</button>
+        <button class="btn ghost" id="exportCsvBtn" title="Descargar tabla de actividades">⭳ CSV</button>
+        <button class="btn ghost" id="importBtn">⭱ Importar</button>
+        <input type="file" id="importFile" accept="application/json,.json" hidden>
+        <button class="btn primary" id="printBtn">🖶 Imprimir / PDF</button>
+      </div>
+      <p class="showing" id="showing" aria-live="polite"></p>
+    </div>
+
+    <div id="timeline" class="timeline" aria-label="Línea de tiempo de actividades"></div>
+  </section>
+
+  <section id="reflexiones" class="wrap reflections" aria-labelledby="reflTitle">
+    <div class="sechead">
+      <span class="secno">03</span>
+      <h2 id="reflTitle">Mis reflexiones sobre el Congreso</h2>
+      <p class="muted">Estos apartados son tu reflexión personal: escríbelos con tus propias palabras. Se guardan automáticamente en este navegador.</p>
+    </div>
+    <div class="reflgrid">
+      <article class="refl">
+        <p class="refltag">A</p><h3>Mis conclusiones</h3>
+        <ul class="guide"><li>¿Qué me dejó el Congreso NEXT 2026?</li><li>¿Cuál fue su aportación a mi formación profesional?</li></ul>
+        <textarea data-global="conclusiones" rows="8" placeholder="Escribe aquí tus conclusiones…"></textarea>
+      </article>
+      <article class="refl">
+        <p class="refltag">B</p><h3>Mis puntos de interés</h3>
+        <ul class="guide"><li>¿Qué temas, tecnologías, conferencias o talleres llamaron más mi atención?</li><li>¿Por qué?</li></ul>
+        <textarea data-global="intereses" rows="8" placeholder="Escribe aquí tus puntos de interés…"></textarea>
+      </article>
+      <article class="refl">
+        <p class="refltag">C</p><h3>Mi meta personal</h3>
+        <ul class="guide"><li>¿Qué quiero aprender, mejorar o desarrollar?</li><li>¿Para cuándo y cómo sabré que lo logré?</li></ul>
+        <textarea data-global="meta" rows="6" placeholder="Escribe aquí tu meta personal…"></textarea>
+        <label class="small">Fecha objetivo <input data-global="metaFecha" placeholder="p. ej. abril de 2027"></label>
+      </article>
+    </div>
+  </section>
+
+  <section id="archify" class="wrap archify" aria-labelledby="archTitle">
+    <div class="sechead">
+      <span class="secno">04</span>
+      <h2 id="archTitle">Prompt utilizado para la creación de la línea de tiempo en Archify</h2>
+      <p class="muted">Pega aquí el prompt exacto que utilizaste en Archify.</p>
+    </div>
+    <div class="archgrid">
+      <div class="terminal">
+        <div class="termbar" aria-hidden="true"><i></i><i></i><i></i><span>prompt-archify.md</span></div>
+        <textarea data-global="promptArchify" rows="12" class="mono" placeholder="Pega aquí tu prompt…"></textarea>
+      </div>
+      <aside class="archcard">
+        <h3>Diagrama Archify</h3>
+        <p class="small">La especificación del diagrama (las 23 actividades, por sede y estado) está en <code>archify/congreso-next26.timeline.json</code>. El HTML generado por Archify se guarda como <code>archify/linea-tiempo-archify.html</code>.</p>
+        <a class="btn primary" href="archify/linea-tiempo-archify.html" target="_blank" rel="noopener">Abrir diagrama Archify ↗</a>
+        <a class="btn ghost" href="archify/congreso-next26.timeline.json" target="_blank" rel="noopener">Ver especificación JSON</a>
+      </aside>
+    </div>
+  </section>
+
+  <section class="wrap credits">
+    <img src="assets/img/identidad-next-2026.png" alt="Identidad institucional presente en el programa oficial del Congreso NEXT 2026">
+    <p class="muted small">Programa, ponentes, horarios y estados de asistencia según el registro del Congreso NEXT 2026. Las evidencias, notas y reflexiones se guardan solo en este navegador (IndexedDB / localStorage); usa <strong>Exportar JSON</strong> para respaldarlas.</p>
+  </section>
+</main>
+
+<footer class="footer"><div class="wrap"><span>Congreso NEXT 2026 · Universidad Tecnológica de Xicotepec de Juárez</span><a class="noprint" href="#top">↑ Volver arriba</a></div></footer>
+
+<!-- Selector de archivos compartido -->
+<input type="file" id="evFile" accept="image/jpeg,image/png,image/webp,application/pdf,.jpg,.jpeg,.png,.webp,.pdf" multiple hidden>
+<input type="file" id="photoFile" accept="image/jpeg,image/png,image/webp" hidden>
+
+<div class="modal" id="modal" hidden>
+  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modalhead">
+      <div><p class="eyebrow" id="modalKicker"></p><h2 id="modalTitle"></h2></div>
+      <button class="iconbtn" id="closeModal" aria-label="Cerrar">✕</button>
+    </div>
+    <div class="modalbody" id="modalBody"></div>
+    <div class="modalfoot" id="modalFoot"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="js/data.js"></script>
+<script src="js/notas.js"></script>
+<script src="js/evidencias.js"></script>
+<script src="js/reflexiones.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
