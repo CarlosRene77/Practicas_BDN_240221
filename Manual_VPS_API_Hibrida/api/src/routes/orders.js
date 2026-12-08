@@ -128,7 +128,8 @@ ordersRouter.get('/:id/detail', requireAuth, async (req, res) => {
 //  El encabezado Idempotency-Key evita pedidos duplicados al reintentar.
 // ---------------------------------------------------------------------
 const createSchema = z.object({
-  address_id: z.string().length(24),
+  // ObjectId de col_users_adress (texto) o id de un domicilio ya guardado en SQL por un pedido anterior (número)
+  address_id: z.union([z.string().length(24), z.number().int().positive()]),
   items: z.array(z.object({
     product_id: z.number().int().positive(),
     quantity: z.number().int().min(1).max(50),
@@ -175,9 +176,18 @@ ordersRouter.post('/', requireRole('buyer'), async (req, res) => {
     return respondWithTracking(req, res, prev.rows[0], { replay: true });
   }
 
-  // 1. Domicilio (MongoDB): si MongoDB no responde aquí, no se escribe nada (503)
-  const address = await col.addresses().findOne({ _id: toObjectId(data.address_id, 'address_id'), user_id: req.user.id, status: { $ne: false }, ...notQuarantined });
-  if (!address) throw unprocessable('El domicilio no existe, no es tuyo o está dado de baja', [{ field: 'address_id', message: 'Domicilio inválido' }]);
+  // 1. Domicilio
+  //  · texto  -> documento de MongoDB; si MongoDB no responde aquí no se escribe nada (503)
+  //  · número -> domicilio ya copiado en SQL (de un pedido anterior del mismo usuario)
+  let address = null; let sqlAddressId = null;
+  if (typeof data.address_id === 'string') {
+    address = await col.addresses().findOne({ _id: toObjectId(data.address_id, 'address_id'), user_id: req.user.id, status: { $ne: false }, ...notQuarantined });
+    if (!address) throw unprocessable('El domicilio no existe, no es tuyo o está dado de baja', [{ field: 'address_id', message: 'Domicilio inválido' }]);
+  } else {
+    const a = await query('SELECT id FROM tb_user_addresses WHERE id = $1 AND user_id = $2 AND status', [data.address_id, req.user.id]);
+    if (!a.rowCount) throw unprocessable('El domicilio no existe o no es tuyo', [{ field: 'address_id', message: 'Domicilio inválido' }]);
+    sqlAddressId = data.address_id;
+  }
 
   // Agrupa cantidades del mismo producto/vendedor
   const merged = new Map();
@@ -206,18 +216,21 @@ ordersRouter.post('/', requireRole('buyer'), async (req, res) => {
     }
 
     // Copia del domicilio en SQL (el pedido no depende de que el documento cambie después)
+    let addressId = sqlAddressId;
+    if (address) {
     const a = await db.query(
       `INSERT INTO tb_user_addresses (user_id, address_label, recipient_name, recipient_phone, delivery_instructions, latitude, longitude, is_default)
        VALUES ($1, $2, $3, $4, $5, $6, $7, false) RETURNING id`,
       [req.user.id, address.label ?? 'Domicilio', address.recipient_name ?? null, address.phone ?? null,
         `Copia de col_users_adress ${address._id}${address.references ? ` · ${address.references}` : ''}`.slice(0, 500),
         address.location?.lat ?? null, address.location?.lng ?? null]);
-    const addressId = a.rows[0].id;
+    addressId = a.rows[0].id;
     const components = [['street', address.street], ['ext_number', address.ext_number], ['int_number', address.int_number],
       ['neighborhood', address.neighborhood], ['city', address.city], ['state', address.state], ['zip', address.zip], ['country', address.country]]
       .filter(([, v]) => v);
     for (const [type, value] of components) {
       await db.query('INSERT INTO tbd_address_components (address_id, value, component_type) VALUES ($1, $2, $3)', [addressId, value, type]);
+    }
     }
 
     const bySeller = new Map();

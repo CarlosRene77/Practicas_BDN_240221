@@ -14,13 +14,15 @@ import { logEvent } from './audit.js';
 const SYSTEM_CTX = { actor: { id: null, role: 'technical' }, source: 'reconciliation', method: 'JOB', endpoint: 'reconciliador' };
 
 /** Crea los seguimientos que faltan. Devuelve { revisados, creados }. */
-export async function reconcilePendingTracking(limitDays = 30) {
+// graceMinutes: no toca envíos muy recientes, cuya petición podría seguir en curso
+export async function reconcilePendingTracking(limitDays = 30, graceMinutes = 5) {
   const { rows } = await query(
     `SELECT s.id AS shipment_id, s.shipment_status, so.id AS seller_order_id, so.seller_id, o.id AS order_id, o.user_id,
             (SELECT l.request_id FROM tb_logs l WHERE l.table_name = 'tbb_orders' AND l.record_id = o.id::text
                AND l.operation = 'CREATE' AND l.request_id IS NOT NULL ORDER BY l.id LIMIT 1) AS request_id
        FROM tb_shipments s JOIN tb_seller_orders so ON so.id = s.seller_order_id JOIN tbb_orders o ON o.id = so.order_id
-      WHERE o.status_string NOT IN ('Canceled') AND s.creation_date > now() - make_interval(days => $1)`, [limitDays]);
+      WHERE o.status_string NOT IN ('Canceled') AND s.creation_date > now() - make_interval(days => $1)
+        AND s.creation_date < now() - make_interval(mins => $2)`, [limitDays, graceMinutes]);
   if (!rows.length) return { revisados: 0, creados: 0 };
   const existing = await col.tracking().find({ shipment_id: { $in: rows.map((r) => r.shipment_id) } }, { projection: { order_id: 1, shipment_id: 1 } }).toArray();
   const have = new Set(existing.map((d) => `${d.order_id}:${d.shipment_id}`));
@@ -142,7 +144,7 @@ export async function auditOrphans({ apply = false } = {}) {
     }
   }
   report.resenas_duplicadas = { grupos: dups.length, ocultadas: hidden };
-  report.seguimientos_pendientes = apply ? await reconcilePendingTracking(3650) : 'se revisan al aplicar';
+  report.seguimientos_pendientes = apply ? await reconcilePendingTracking(3650, 0) : 'se revisan al aplicar';
   report.estados_distintos_sql = await syncTrackingStatus({ apply });
   return report;
 }

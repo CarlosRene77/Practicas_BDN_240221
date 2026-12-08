@@ -378,7 +378,7 @@ components:
         comment: { type: string }
         status: { type: string, enum: [published, hidden] }
         moderation_note: { type: string }
-      example: { rating: 4, comment: Buena calidad, aunque la talla es un poco chica }
+      example: { rating: 4, comment: 'Buena calidad, aunque la talla es un poco chica' }
     Tracking:
       type: object
       description: Documento de col_shipment_tracking (uno por envío de tb_shipments)
@@ -441,7 +441,9 @@ components:
       additionalProperties: false
       required: [address_id, items]
       properties:
-        address_id: { type: string, description: Id del domicilio en col_users_adress (debe ser del comprador) }
+        address_id:
+          oneOf: [{ type: string }, { type: integer }]
+          description: ObjectId del domicilio en col_users_adress (texto) o id de un domicilio en tb_user_addresses de un pedido anterior del comprador (número)
         items:
           type: array
           minItems: 1
