@@ -1,0 +1,3 @@
+# Los scripts deben conservar saltos de línea Linux (LF) para correr en el VPS
+*.sh  text eol=lf
+*.sql text eol=lf

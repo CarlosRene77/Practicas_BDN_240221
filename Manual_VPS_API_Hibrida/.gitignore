@@ -1,0 +1,15 @@
+# Secretos
+.env
+*.pem
+*.key
+
+# Dependencias y compilados
+node_modules/
+__pycache__/
+*.pyc
+.venv/
+dist/
+
+# Sistema
+.DS_Store
+Thumbs.db
