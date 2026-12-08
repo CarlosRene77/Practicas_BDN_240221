@@ -400,7 +400,7 @@
   /* ---------- Campos estáticos (perfil, reflexiones) ---------- */
   function fillStatic() {
     document.querySelectorAll("[data-profile]").forEach(el => el.value = state.profile[el.dataset.profile] ?? el.defaultValue);
-    document.querySelectorAll("[data-global]").forEach(el => el.value = state.global[el.dataset.global] || (window.NEXT_GLOBAL_DEFAULTS || {})[el.dataset.global] || "");
+    document.querySelectorAll("[data-global]").forEach(el => el.value = (state.global[el.dataset.global] || "").trim() ? state.global[el.dataset.global] : ((window.NEXT_GLOBAL_DEFAULTS || {})[el.dataset.global] || ""));
   }
 
   /* ---------- Eventos ---------- */
