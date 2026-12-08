@@ -117,7 +117,7 @@ BEGIN
           session_user, fn_ctx('ip')::inet,
           v_before, v_after, 'SUCCESS',
           format('%s %s en %s (registro %s)', v_op,
-                 CASE WHEN fn_ctx('actor_id') IS NULL THEN 'directo en BD' ELSE 'vía ' || coalesce(fn_ctx('source'),'api') END,
+                 CASE WHEN fn_ctx('request_id') IS NULL THEN 'directo en BD' ELSE 'vía ' || coalesce(fn_ctx('source'),'api') END,
                  TG_TABLE_NAME, coalesce(v_rec, '?')));
   RETURN NULL;
 END $$;
@@ -165,7 +165,7 @@ BEGIN
   INSERT INTO tb_logs (request_id, job_id, engine, source, table_name, record_id, operation,
                        method, endpoint, actor_id, actor_role, db_user, ip, outcome,
                        http_status, description, duration_ms, operation_status)
-  VALUES (p_request_id, p_job_id, 'postgresql', p_source, p_table_name, p_record_id, upper(p_operation),
+  VALUES (p_request_id, p_job_id, CASE WHEN p_source = 'graphql' THEN 'graphql' ELSE 'api' END, p_source, p_table_name, p_record_id, upper(p_operation),
           p_method, p_endpoint, p_actor_id, p_actor_role, session_user, nullif(p_ip,'')::inet, upper(p_outcome),
           p_http_status, left(p_description, 2000), p_duration_ms, upper(p_outcome) = 'SUCCESS')
   RETURNING event_id INTO v_id;
