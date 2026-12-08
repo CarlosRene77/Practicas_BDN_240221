@@ -12,6 +12,9 @@
 
   /* ---------- Estado de texto ---------- */
   let state = load();
+  /* Si el navegador guardó los datos del gafete anterior, se descartan para usar los del archivo. */
+  const OLD_PROFILE = { name: "Adrian Rios Gomez", id: "240165" };
+  for (const k in OLD_PROFILE) if (state.profile && state.profile[k] === OLD_PROFILE[k]) delete state.profile[k];
   function load() {
     try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.version === 1) return s; } catch (e) { /* ignorar */ }
     return { version: 1, profile: {}, notes: {}, global: {} };
@@ -397,7 +400,7 @@
   /* ---------- Campos estáticos (perfil, reflexiones) ---------- */
   function fillStatic() {
     document.querySelectorAll("[data-profile]").forEach(el => el.value = state.profile[el.dataset.profile] ?? el.defaultValue);
-    document.querySelectorAll("[data-global]").forEach(el => el.value = state.global[el.dataset.global] ?? (window.NEXT_GLOBAL_DEFAULTS || {})[el.dataset.global] ?? "");
+    document.querySelectorAll("[data-global]").forEach(el => el.value = state.global[el.dataset.global] || (window.NEXT_GLOBAL_DEFAULTS || {})[el.dataset.global] || "");
   }
 
   /* ---------- Eventos ---------- */

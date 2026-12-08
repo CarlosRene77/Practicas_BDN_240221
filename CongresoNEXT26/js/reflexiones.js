@@ -1,6 +1,12 @@
 /* Textos de mi meta personal y del prompt.
    Lo que cambie desde la página se guarda en el navegador y se muestra en lugar de estos textos. */
 window.NEXT_GLOBAL_DEFAULTS = {
+  conclusiones: `Participar en el Congreso NEXT 2026 es una experiencia que nos ayuda a abrir los ojos y a interesarnos por salir y buscar mejores oportunidades, a interesarnos por cada día ser mejores alumnos, mejores hijos y, sobre todo, mejores personas. Conocer y escuchar a ponentes que ya han tenido un largo camino lleno de convicción y derrotas nos motiva a no darnos por vencidos y a luchar por nuestras metas.`,
+  intereses: `Tecnología
+Innovación
+Trabajo
+Esfuerzo
+Disciplina`,
   meta: `Después del Congreso NEXT 2026 me quedó claro que hay tres temas que se repitieron en casi todas las conferencias: la inteligencia artificial, los datos y la calidad/seguridad del software. Mi meta es mejorar en esos tres.
 
 1. Inteligencia artificial: aprender a meter modelos de lenguaje y asistentes de IA en mis proyectos, pero revisando siempre lo que generan y cuidando que no tengan sesgos.
