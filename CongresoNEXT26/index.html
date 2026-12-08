@@ -30,7 +30,7 @@
       <p class="eyebrow"><span class="pulse" aria-hidden="true"></span>2.º Congreso Internacional · 23 → 27 nov 2026</p>
       <h1><span class="h1a">CONGRESO</span><span class="h1b">NEXT<em>2026</em></span></h1>
       <p class="herosub">Universidad Tecnológica de Xicotepec de Juárez</p>
-      <p class="herolead">Línea de tiempo interactiva de actividades, evidencias y aprendizaje.</p>
+      <p class="herolead">Mi línea de tiempo del congreso: las actividades, mis evidencias y lo que aprendí.</p>
     </div>
 
     <aside class="badge-card" aria-label="Gafete del participante">
@@ -40,8 +40,8 @@
       </div>
       <p class="badgerole">PARTICIPANTE</p>
       <div class="profile" id="profileBox">
-        <label class="wide">Alumno(a) <input id="pfName" data-profile="name" value="Adrian Rios Gomez" placeholder="Tu nombre"></label>
-        <label>Matrícula <input id="pfId" data-profile="id" value="240165" placeholder="Matrícula"></label>
+        <label class="wide">Alumno(a) <input id="pfName" data-profile="name" value="Carlos Rene Morales Santos" placeholder="Tu nombre"></label>
+        <label>Matrícula <input id="pfId" data-profile="id" value="240221" placeholder="Matrícula"></label>
         <label>Carrera <input data-profile="career" value="ITIID" title="Ingeniería en Tecnologías de la Información e Innovación Digital"></label>
         <label class="wide">Cuatrimestre / grupo <input data-profile="group" value="7.º cuatrimestre"></label>
       </div>
@@ -72,7 +72,7 @@
     <div class="sechead">
       <span class="secno">01</span>
       <h2 id="mapTitle">Mapa de la semana</h2>
-      <p class="muted">Cada marca es una actividad. Pulsa una para ir directo a su ficha.</p>
+      <p class="muted">Cada marca es una actividad. Dale clic a cualquiera para ir directo a su tarjeta.</p>
     </div>
     <div class="overview" id="overview"></div>
     <ul class="legend" aria-label="Leyenda de estados">
@@ -120,23 +120,23 @@
     <div class="sechead">
       <span class="secno">03</span>
       <h2 id="reflTitle">Mis reflexiones sobre el Congreso</h2>
-      <p class="muted">Estos apartados son tu reflexión personal: escríbelos con tus propias palabras. Se guardan automáticamente en este navegador.</p>
+      <p class="muted">Aquí escribo lo que me dejó el congreso, con mis propias palabras. Todo se guarda solo en este navegador.</p>
     </div>
     <div class="reflgrid">
       <article class="refl">
         <p class="refltag">A</p><h3>Mis conclusiones</h3>
-        <ul class="guide"><li>¿Qué me dejó el Congreso NEXT 2026?</li><li>¿Cuál fue su aportación a mi formación profesional?</li></ul>
-        <textarea data-global="conclusiones" rows="8" placeholder="Escribe aquí tus conclusiones…"></textarea>
+        <ul class="guide"><li>¿Qué me dejó el Congreso NEXT 2026?</li><li>¿En qué me ayudó para mi carrera?</li></ul>
+        <textarea data-global="conclusiones" rows="8" placeholder="Aquí van mis conclusiones…"></textarea>
       </article>
       <article class="refl">
         <p class="refltag">B</p><h3>Mis puntos de interés</h3>
-        <ul class="guide"><li>¿Qué temas, tecnologías, conferencias o talleres llamaron más mi atención?</li><li>¿Por qué?</li></ul>
-        <textarea data-global="intereses" rows="8" placeholder="Escribe aquí tus puntos de interés…"></textarea>
+        <ul class="guide"><li>¿Qué temas, tecnologías, conferencias o talleres me gustaron más?</li><li>¿Por qué?</li></ul>
+        <textarea data-global="intereses" rows="8" placeholder="Aquí van mis puntos de interés…"></textarea>
       </article>
       <article class="refl">
         <p class="refltag">C</p><h3>Mi meta personal</h3>
-        <ul class="guide"><li>¿Qué quiero aprender, mejorar o desarrollar?</li><li>¿Para cuándo y cómo sabré que lo logré?</li></ul>
-        <textarea data-global="meta" rows="6" placeholder="Escribe aquí tu meta personal…"></textarea>
+        <ul class="guide"><li>¿Qué quiero aprender o mejorar?</li><li>¿Para cuándo y cómo voy a saber que lo logré?</li></ul>
+        <textarea data-global="meta" rows="6" placeholder="Aquí va mi meta personal…"></textarea>
         <label class="small">Fecha objetivo <input data-global="metaFecha" placeholder="p. ej. abril de 2027"></label>
       </article>
     </div>
@@ -146,16 +146,16 @@
     <div class="sechead">
       <span class="secno">04</span>
       <h2 id="archTitle">Prompt utilizado para la creación de la línea de tiempo en Archify</h2>
-      <p class="muted">Pega aquí el prompt exacto que utilizaste en Archify.</p>
+      <p class="muted">Este es el prompt que usé para hacer la línea de tiempo.</p>
     </div>
     <div class="archgrid">
       <div class="terminal">
         <div class="termbar" aria-hidden="true"><i></i><i></i><i></i><span>prompt-archify.md</span></div>
-        <textarea data-global="promptArchify" rows="12" class="mono" placeholder="Pega aquí tu prompt…"></textarea>
+        <textarea data-global="promptArchify" rows="12" class="mono" placeholder="Aquí va el prompt…"></textarea>
       </div>
       <aside class="archcard">
         <h3>Diagrama Archify</h3>
-        <p class="small">La especificación del diagrama (las 23 actividades, por sede y estado) está en <code>archify/congreso-next26.timeline.json</code>. El HTML generado por Archify se guarda como <code>archify/linea-tiempo-archify.html</code>.</p>
+        <p class="small">Los datos del diagrama (las 23 actividades, por lugar y estado) están en <code>archify/congreso-next26.timeline.json</code>. El diagrama que genera Archify queda en <code>archify/linea-tiempo-archify.html</code>.</p>
         <a class="btn primary" href="archify/linea-tiempo-archify.html" target="_blank" rel="noopener">Abrir diagrama Archify ↗</a>
         <a class="btn ghost" href="archify/congreso-next26.timeline.json" target="_blank" rel="noopener">Ver especificación JSON</a>
       </aside>
@@ -164,7 +164,7 @@
 
   <section class="wrap credits">
     <img src="assets/img/identidad-next-2026.png" alt="Identidad institucional presente en el programa oficial del Congreso NEXT 2026">
-    <p class="muted small">Programa, ponentes, horarios y estados de asistencia según el registro del Congreso NEXT 2026. Las evidencias, notas y reflexiones se guardan solo en este navegador (IndexedDB / localStorage); usa <strong>Exportar JSON</strong> para respaldarlas.</p>
+    <p class="muted small">El programa, los ponentes, los horarios y mi asistencia vienen del registro del Congreso NEXT 2026. Lo que se suba o se escriba desde la página (fotos, notas y reflexiones) se queda solo en este navegador; con <strong>Exportar JSON</strong> se puede sacar un respaldo.</p>
   </section>
 </main>
 

@@ -1,74 +1,72 @@
-/* Textos iniciales de la meta personal y del prompt.
-   Lo que edites en la página se guarda en el navegador y tiene prioridad sobre estos textos. */
+/* Textos de mi meta personal y del prompt.
+   Lo que cambie desde la página se guarda en el navegador y se muestra en lugar de estos textos. */
 window.NEXT_GLOBAL_DEFAULTS = {
-  meta: `A partir de lo que vi en el Congreso NEXT 2026, mi meta es fortalecer mi perfil como ingeniero en Tecnologías de la Información e Innovación Digital en tres áreas que se repitieron a lo largo del congreso: inteligencia artificial, datos y calidad/seguridad del software.
+  meta: `Después del Congreso NEXT 2026 me quedó claro que hay tres temas que se repitieron en casi todas las conferencias: la inteligencia artificial, los datos y la calidad/seguridad del software. Mi meta es mejorar en esos tres.
 
-1. Inteligencia artificial responsable: aprender a integrar modelos de lenguaje y asistentes de IA en mis proyectos, revisando siempre lo que generan y cuidando la transparencia y los sesgos.
-2. Datos: mejorar mis habilidades en bases de datos en la nube y análisis de datos para construir tableros que apoyen la toma de decisiones.
-3. Calidad y seguridad: agregar pruebas automatizadas y monitoreo (observabilidad) a mis aplicaciones, y aplicar buenas prácticas de seguridad como privilegios mínimos, autenticación de dos factores y respaldos.
+1. Inteligencia artificial: aprender a meter modelos de lenguaje y asistentes de IA en mis proyectos, pero revisando siempre lo que generan y cuidando que no tengan sesgos.
+2. Datos: mejorar en bases de datos en la nube y en análisis de datos, para poder hacer tableros que ayuden a tomar decisiones.
+3. Calidad y seguridad: agregar pruebas automatizadas y monitoreo a mis aplicaciones, y usar buenas prácticas de seguridad como dar solo los permisos necesarios, la verificación en dos pasos y los respaldos.
 
-Indicador de logro: terminar un proyecto propio publicado en GitHub que use una base de datos en la nube, incluya al menos una función con IA, tenga pruebas automatizadas y documentación, y que pueda presentar en mi portafolio profesional.`,
-  metaFecha: "Abril de 2027 (fin del 8.º cuatrimestre)",
-  promptArchify: `# PROMPT: DESARROLLO DE LA LÍNEA DE TIEMPO INTERACTIVA DEL CONGRESO NEXT 2026
+¿Cómo voy a saber que lo logré? Cuando tenga un proyecto mío publicado en GitHub que use una base de datos en la nube, tenga al menos una función con IA, pruebas automatizadas y documentación, y que lo pueda poner en mi portafolio.`,
+  metaFecha: "Abril de 2027 (cuando termine el 8.º cuatrimestre)",
+  promptArchify: `# PROMPT: LÍNEA DE TIEMPO INTERACTIVA DEL CONGRESO NEXT 2026
 
-Actúa como un **desarrollador web Full Stack, diseñador UI/UX y especialista en desarrollo de aplicaciones web interactivas**. Necesito que implementes y mejores mi proyecto universitario correspondiente al Congreso NEXT 2026, utilizando como base el archivo HTML de referencia que te proporcionaré.
+Ayúdame como desarrollador web y diseñador para hacer la línea de tiempo interactiva del Congreso NEXT 2026 para mi proyecto de la universidad. Te voy a pasar un archivo HTML de referencia para que lo uses como base.
 
-## 1. CONTEXTO ACADÉMICO
+## 1. CONTEXTO
 
-Soy estudiante de 7.º cuatrimestre de Ingeniería en Tecnologías de la Información e Innovación Digital de la Universidad Tecnológica de Xicotepec de Juárez (UTXJ).
+Soy estudiante de 7.º cuatrimestre de Ingeniería en Tecnologías de la Información e Innovación Digital en la Universidad Tecnológica de Xicotepec de Juárez (UTXJ).
 
-Mi profesor solicitó desarrollar una línea de tiempo interactiva del Congreso NEXT 2026 que incluya:
+El profe nos pidió una línea de tiempo interactiva del congreso que tenga:
 
-- Programa completo de actividades.
-- Información de todos los ponentes y talleristas.
+- El programa completo de actividades.
+- Los ponentes y talleristas.
 - Fechas, horarios y lugares.
-- Registro de asistencia.
-- Evidencias de las actividades mediante capturas de pantalla y fotografías.
-- Notas personales de cada actividad.
-- Conclusiones personales.
-- Puntos de interés.
-- Meta personal.
-- Prompt utilizado para generar la línea de tiempo en Archify.
+- Mi asistencia.
+- Evidencias (capturas de pantalla y fotos).
+- Mis notas de cada actividad.
+- Mis conclusiones.
+- Mis puntos de interés.
+- Mi meta personal.
+- El prompt que usé para hacer la línea de tiempo en Archify.
 
-**IMPORTANTE:** La rama de Git ya está creada. No necesitas crearla.
+**Ojo:** la rama de Git ya está creada, no hace falta crearla.
 
-## 2. REGLAS OBLIGATORIAS DE GIT
+## 2. REGLAS DE GIT
 
-Trabaja exclusivamente sobre la rama existente: \`CongresoNEXT26\`
+Trabaja solo en la rama que ya existe: \`CongresoNEXT26\`
 
 1. No crees otra rama.
-2. No cambies de rama.
-3. No elimines ramas.
-4. No ejecutes \`git reset --hard\`.
-5. No elimines mis cambios actuales.
-6. No sobrescribas archivos sin revisar primero su contenido.
-7. No realices commits ni push sin mi autorización.
-8. Conserva los archivos y funcionalidades que ya existan y sean útiles para el proyecto.
+2. No te cambies de rama.
+3. No borres ramas.
+4. No uses \`git reset --hard\`.
+5. No borres mis cambios.
+6. Antes de sobrescribir un archivo, revisa qué tiene.
+7. No hagas commit ni push sin que yo te diga.
+8. Deja los archivos y funciones que ya sirven.
 
-Antes de modificar cualquier archivo, revisa el estado del repositorio y comprende su estructura.
+Antes de cambiar algo, revisa cómo está el repositorio.
 
-## 3. ARCHIVO HTML DE REFERENCIA
+## 3. ARCHIVO DE REFERENCIA
 
-Utiliza el archivo: \`Linea_de_Tiempo_NEXT_2026_Interactiva.html\`
+Usa el archivo \`Linea_de_Tiempo_NEXT_2026_Interactiva.html\`. Revísalo completo (estructura, diseño, estilos y funciones) y aprovecha lo que ya tiene. No quiero que hagas otra página desde cero. Cambia los datos de ejemplo por los datos reales del congreso que te paso abajo; si hay nombres, perfiles o reflexiones de ejemplo, cámbialos por los de mi proyecto.
 
-Este archivo contiene una implementación de referencia de una línea de tiempo interactiva. Primero analiza completamente su estructura, diseño, estilos, funcionalidades y componentes. No quiero que simplemente generes otra página desde cero sin revisar el trabajo existente. Necesito que aproveches las funcionalidades que ya tenga, mejores lo necesario y sustituyas la información ficticia por los datos reales del Congreso NEXT 2026 que te proporcionaré. Si encuentras perfiles, nombres, reflexiones o eventos de ejemplo, reemplázalos por información correspondiente a mi proyecto.
+## 4. LO MÁS IMPORTANTE: QUE SALGAN LAS 23 ACTIVIDADES
 
-## 4. REQUISITO PRINCIPAL: MOSTRAR LAS 23 ACTIVIDADES
+**Quiero que salgan todas las actividades del programa, aunque no haya ido a alguna.** No escondas ni quites ninguna por su estado de asistencia. Ordénalas por día y por hora.
 
-**Quiero que aparezcan absolutamente todas las actividades del programa, incluso aquellas a las que no asistí.** No ocultes, elimines ni excluyas actividades por tener estado de inasistencia, retardo o registro incompleto. La línea de tiempo debe mostrar las 23 actividades organizadas cronológicamente por día y horario.
-
-Cada actividad debe tener su propia tarjeta o apartado con: nombre de la actividad, nombre del ponente o tallerista, fecha, hora, ubicación o modalidad, estado de asistencia, espacio para notas personales, apartado para evidencias, opción para subir capturas o fotografías y opción para consultar las evidencias que ya se hayan cargado.
+Cada actividad necesita su propia tarjeta con: nombre de la actividad, ponente o tallerista, fecha, hora, lugar o modalidad, estado de asistencia, espacio para notas, apartado de evidencias, botón para subir capturas o fotos y forma de ver las que ya subí.
 
 ### Estados de asistencia
 
-- **Asistí:** cuando existe registro de entrada y salida o asistencia confirmada.
-- **Entrada cerrada:** cuando el registro indica que la entrada fue cerrada.
-- **Inasistencia / retardo:** cuando el registro indica que no se registró la asistencia o hubo retardo.
-- **Sin confirmar:** únicamente cuando los datos no permitan determinar el estado.
+- **Asistí:** cuando hay registro de entrada y salida o la asistencia está confirmada.
+- **Entrada cerrada:** cuando el registro dice que se cerró la entrada.
+- **Inasistencia / retardo:** cuando no se registró la asistencia o llegué tarde.
+- **Sin confirmar:** solo si con los datos no se puede saber.
 
-No cambies automáticamente el estado de asistencia cuando se cargue una evidencia. Una captura de pantalla no debe interpretarse por sí sola como prueba de asistencia. El estado de asistencia y las evidencias son datos independientes.
+Que el estado no cambie solo cuando suba una evidencia. Una captura por sí sola no cuenta como asistencia; son cosas separadas.
 
-## 5. PROGRAMA COMPLETO DEL CONGRESO NEXT 2026
+## 5. PROGRAMA DEL CONGRESO NEXT 2026
 
 ### Lunes 23 de noviembre de 2026 (Virtual)
 - 09:00 De las Palabras a la Inteligencia Artificial: PLN en Español — Dr. Victor Giovanni Morales Trujillo
@@ -101,47 +99,47 @@ No cambies automáticamente el estado de asistencia cuando se cargue una evidenc
 - 14:15 Más Allá del Producto: Personas, Procesos e Innovación — I.T.I.C. Edith Calva Pacheco
 - 15:00 Ecosistemas Digitales — M.B.A. Perla Salcedo Sánchez
 
-## 6. FUNCIONALIDAD OBLIGATORIA: SUBIR EVIDENCIAS POR ACTIVIDAD
+## 6. SUBIR EVIDENCIAS EN CADA ACTIVIDAD
 
-Cada una de las 23 actividades debe tener un apartado independiente para subir evidencias, con un botón "Subir evidencia" que abra un selector de archivos (capturas, fotografías JPG, JPEG, PNG, WEBP y, si es posible, PDF). Después de seleccionar una evidencia: mostrar vista previa, nombre del archivo, permitir agregar una descripción, guardarla en la actividad correspondiente, consultarla, eliminarla previa confirmación, cargar varias evidencias por actividad y agregar más posteriormente. Cada evidencia debe estar asociada exclusivamente a su actividad. Las evidencias y descripciones deben conservarse al cerrar y volver a abrir la página (por ejemplo con IndexedDB). Cada actividad debe mostrar botón para subir evidencia, contador, miniaturas, opción para abrirla y opción para eliminarla. Sin evidencias, mostrar: "Esta actividad todavía no tiene evidencias. Puedes agregar una captura o fotografía."
+Cada una de las 23 actividades tiene que tener su botón de "Subir evidencia" que abra el selector de archivos (JPG, JPEG, PNG, WEBP y, si se puede, PDF). Después de escoger el archivo: que se vea una vista previa y el nombre, que pueda ponerle una descripción y que se guarde en su actividad. También quiero poder verlas, borrarlas (preguntándome antes), subir varias por actividad y agregar más después. Que no se borren al cerrar y volver a abrir la página (por ejemplo con IndexedDB). En cada actividad: botón para subir, contador, miniaturas y opciones para abrir y borrar. Si no hay evidencias, que diga: "Esta actividad todavía no tiene evidencias. Puedes agregar una captura o fotografía."
 
-## 7. NOTAS PERSONALES POR ACTIVIDAD
+## 7. NOTAS DE CADA ACTIVIDAD
 
-Cada actividad debe tener un espacio editable con: ¿Qué aprendí? ¿Qué tema me llamó la atención? ¿Cómo se relaciona con mi carrera? ¿Qué conocimientos puedo aplicar en mis proyectos? Las notas deben guardarse y conservarse al volver a abrir la página.
+En cada actividad quiero un espacio para escribir: ¿Qué aprendí? ¿Qué tema me llamó la atención? ¿Cómo se relaciona con mi carrera? ¿Qué puedo aplicar en mis proyectos? Que se guarden y sigan ahí cuando vuelva a abrir la página.
 
 ## 8. CONCLUSIONES, PUNTOS DE INTERÉS Y META PERSONAL
 
-Crear tres secciones independientes y editables: Mis conclusiones, Mis puntos de interés y Mi meta personal, con preguntas orientadoras.
+Tres secciones aparte que pueda editar: Mis conclusiones, Mis puntos de interés y Mi meta personal, con unas preguntas que me guíen.
 
-## 9. DISEÑO Y EXPERIENCIA DE USUARIO
+## 9. DISEÑO
 
-Interfaz moderna, profesional, limpia y atractiva; responsive para computadora, tablet y celular; línea de tiempo cronológica; tarjetas por actividad; colores institucionales; diferenciación visual de estados; evidencias integradas; navegación sencilla; animaciones discretas; tipografía legible; buen contraste y accesibilidad. Encabezado: CONGRESO NEXT 2026 — Universidad Tecnológica de Xicotepec de Juárez — Línea de tiempo interactiva de actividades, evidencias y aprendizaje.
+Que se vea moderna, limpia y bonita; que funcione en compu, tablet y celular; con la línea de tiempo en orden; tarjetas por actividad; colores de la escuela; que se distingan los estados; animaciones discretas; letra fácil de leer y buen contraste. En el encabezado: CONGRESO NEXT 2026 — Universidad Tecnológica de Xicotepec de Juárez — Línea de tiempo interactiva de actividades, evidencias y aprendizaje.
 
-## 10. FUNCIONALIDADES ADICIONALES
+## 10. FUNCIONES EXTRA
 
-Filtros por día y por estado de asistencia, búsqueda de actividades, contadores (actividades, asistencias, sin asistencia, evidencias), edición de notas, guardado automático, exportación de información, impresión y diseño adecuado para generar PDF desde el navegador. Los filtros solo deben filtrar temporalmente la visualización.
+Filtros por día y por asistencia, buscador, contadores (actividades, asistencias, faltas y evidencias), notas editables, que se guarde todo solo, poder exportar la información, imprimir y sacar un PDF desde el navegador. Los filtros solo cambian lo que se ve, no borran nada.
 
-## 11. PROMPT UTILIZADO EN ARCHIFY
+## 11. PROMPT DE ARCHIFY
 
-Agregar una sección titulada "Prompt utilizado para la creación de la línea de tiempo en Archify" con un espacio editable.
+Agrega una sección que se llame "Prompt utilizado para la creación de la línea de tiempo en Archify" con un espacio para escribir.
 
-## 12. IMÁGENES DE PONENTES Y TALLERISTAS
+## 12. FOTOS DE PONENTES Y TALLERISTAS
 
-Agregar espacios para fotografías de los ponentes; usar fotografías reales solo si están verificadas; si no, usar un avatar con el nombre del ponente.
+Deja espacio para fotos de los ponentes; usa fotos reales solo si son seguras de que son ellos y, si no, pon un avatar con su nombre.
 
-## 13. ESTRUCTURA Y ORGANIZACIÓN DE ARCHIVOS
+## 13. CARPETAS Y ARCHIVOS
 
-CongresoNEXT26/ con index.html, css/styles.css, js/app.js, assets/evidencias/(lunes-23, miercoles-25, jueves-26, viernes-27), assets/ponentes/, assets/talleres/ y README.md, adaptado a la organización real del repositorio.
+CongresoNEXT26/ con index.html, css/styles.css, js/app.js, assets/evidencias/(lunes-23, miercoles-25, jueves-26, viernes-27), assets/ponentes/, assets/talleres/ y README.md, acomodado a cómo está mi repositorio.
 
-## 14. PRUEBAS OBLIGATORIAS
+## 14. PRUEBAS
 
-Verificar: 23 actividades, orden cronológico, nombres correctos, fechas y horarios, estados de asistencia, tarjeta para actividades sin asistencia, botón de evidencias por actividad, varias imágenes por actividad, visualización correcta, persistencia al recargar, eliminación de evidencias, notas editables, reflexiones editables, filtros, diseño responsive, impresión y exportación, sin errores en consola y sin eliminar funcionalidades útiles del archivo original.
+Revisa que: salgan las 23 actividades, estén en orden, los nombres, fechas, horas y estados estén bien, haya tarjeta aunque no haya asistido, cada actividad tenga su botón de evidencias, se puedan subir varias fotos, se vean bien, no se borren al recargar, se puedan eliminar, se puedan editar notas y reflexiones, funcionen los filtros, se vea bien en celular, se pueda imprimir y exportar, no haya errores en la consola y no se pierda nada útil del archivo original.
 
-## 15. FORMA DE TRABAJO
+## 15. CÓMO TRABAJAR
 
-Fase 1 Análisis · Fase 2 Implementación · Fase 3 Diseño · Fase 4 Reflexiones · Fase 5 Validación · Fase 6 Entrega (resumen de archivos, funcionalidades, cómo subir evidencias, limitaciones; sin commit ni push sin autorización).
+Primero revisa, luego implementa, después el diseño, las reflexiones, las pruebas y al final la entrega: dime qué archivos cambiaste, qué funciones tiene, cómo subir evidencias y qué limitaciones hay. Sin commit ni push hasta que te diga.
 
-## 16. INSTRUCCIÓN FINAL
+## 16. LO ÚLTIMO
 
-Trabaja directamente en el proyecto existente y realiza la implementación completa. La prioridad absoluta es que las 23 actividades aparezcan en la línea de tiempo y que cada una permita subir, visualizar y conservar sus propias evidencias. No inventes información, fotografías, asistencia, experiencias ni reflexiones personales. Respeta mis archivos y cambios actuales.`
+Trabaja directo en mi proyecto y hazlo completo. Lo más importante es que salgan las 23 actividades y que en cada una pueda subir, ver y guardar sus evidencias. No inventes información, fotos, asistencias, experiencias ni reflexiones. Respeta mis archivos y mis cambios.`
 };
