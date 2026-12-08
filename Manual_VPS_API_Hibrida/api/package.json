@@ -9,7 +9,7 @@
   },
   "scripts": {
     "start": "node src/server.js",
-    "dev": "node --watch --env-file=.env src/server.js",
+    "dev": "node --watch --watch-path=src --env-file=.env src/server.js",
     "usuarios:prueba": "node --env-file=.env scripts/crear_usuarios_prueba.js"
   },
   "dependencies": {

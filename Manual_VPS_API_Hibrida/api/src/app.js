@@ -13,6 +13,8 @@ import { notFound } from './utils/httpError.js';
 import { healthRouter } from './routes/health.js';
 import { authRouter } from './routes/auth.js';
 import { productsRouter } from './routes/products.js';
+import { usersRouter } from './routes/users.js';
+import { categoriesRouter } from './routes/categories.js';
 
 const openapi = parse(readFileSync(new URL('./docs/openapi.yaml', import.meta.url), 'utf8'));
 openapi.servers = [{ url: config.publicBaseUrl, description: 'Servidor actual' }];
@@ -42,7 +44,9 @@ app.use(healthRouter);
 const v1 = express.Router();
 v1.use(authenticate);
 v1.use('/auth', authRouter);
+v1.use('/users', usersRouter);
 v1.use('/products', productsRouter);
+v1.use('/categories', categoriesRouter);
 v1.use(() => { throw notFound('Ruta no encontrada'); });
 app.use('/api/v1', v1);
 
