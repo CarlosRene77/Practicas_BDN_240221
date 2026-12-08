@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: API E-Commerce híbrida (PostgreSQL + MongoDB)
-  version: 0.2.0
+  version: 0.3.0
   description: |
     Optativa I · Bases de Datos en la Nube · Unidad 3 · UTXJ.
 
@@ -26,6 +26,14 @@ tags:
     description: Inicio de sesión, registro y perfil del token
   - name: Usuarios
     description: Cuentas (tb_users + tb_people). Baja lógica, nunca física
+  - name: Pedidos
+    description: Pedidos (tbb_orders, tb_seller_orders, tbd_order_items, tb_shipments, tb_order_cancellations) e integración con el seguimiento MongoDB
+  - name: NoSQL · Domicilios
+    description: col_users_adress (MongoDB), validado contra tb_users
+  - name: NoSQL · Reseñas
+    description: col_products_reviews (MongoDB), validado contra tb_products y tb_users
+  - name: NoSQL · Seguimiento
+    description: col_shipment_tracking (MongoDB), ligado a tb_shipments
   - name: Catálogo
     description: Productos (tb_products, tbd_products_users_providers, tbd_products_categories) y categorías (tbc_categories)
 components:
@@ -272,6 +280,213 @@ components:
         description: { type: string, nullable: true }
         sup_id_category: { type: integer, nullable: true, example: 1 }
         status: { type: boolean, description: Solo en PATCH }
+    Address:
+      type: object
+      description: Documento de col_users_adress
+      properties:
+        id: { type: string, example: 6b00bd0114485f10c44e523e }
+        user_id: { type: integer, example: 10250 }
+        label: { type: string, example: Casa }
+        recipient_name: { type: string, example: Mariana López }
+        phone: { type: string, example: '7641234567' }
+        street: { type: string, example: Av. Juárez }
+        ext_number: { type: string, example: '101' }
+        int_number: { type: string }
+        neighborhood: { type: string, example: Centro }
+        city: { type: string, example: Xicotepec }
+        state: { type: string, example: Puebla }
+        zip: { type: string, example: '73080' }
+        country: { type: string, example: MX }
+        references: { type: string, example: Portón negro frente al parque }
+        location: { type: object, properties: { lat: { type: number }, lng: { type: number } } }
+        is_default: { type: boolean }
+        status: { type: boolean }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+    AddressCreate:
+      type: object
+      additionalProperties: false
+      required: [street, city, state, zip]
+      properties:
+        label: { type: string, default: Casa }
+        recipient_name: { type: string }
+        phone: { type: string }
+        street: { type: string }
+        ext_number: { type: string }
+        int_number: { type: string }
+        neighborhood: { type: string }
+        city: { type: string }
+        state: { type: string }
+        zip: { type: string, pattern: '^\d{5}$' }
+        country: { type: string, default: MX }
+        references: { type: string }
+        location: { type: object, properties: { lat: { type: number }, lng: { type: number } } }
+        is_default: { type: boolean, default: false }
+      example:
+        label: Casa
+        recipient_name: Mariana López
+        phone: '7641234567'
+        street: Av. Juárez
+        ext_number: '101'
+        neighborhood: Centro
+        city: Xicotepec
+        state: Puebla
+        zip: '73080'
+        country: MX
+        references: Portón negro frente al parque
+        is_default: true
+    AddressPatch:
+      type: object
+      additionalProperties: false
+      description: Cualquier campo de AddressCreate
+      example: { phone: '7649998877', references: Casa azul de dos pisos }
+    Review:
+      type: object
+      description: Documento de col_products_reviews
+      properties:
+        id: { type: string }
+        product_id: { type: integer, example: 100 }
+        user_id: { type: integer, example: 10250 }
+        seller_id: { type: integer }
+        rating: { type: integer, minimum: 1, maximum: 5, example: 5 }
+        title: { type: string }
+        comment: { type: string }
+        images: { type: array, items: { type: string } }
+        verified_purchase: { type: boolean, description: El autor compró el producto (pedido pagado, enviado o entregado) }
+        status: { type: string, enum: [published, hidden, deleted] }
+        moderation: { type: object, properties: { by: { type: integer }, role: { type: string }, note: { type: string }, at: { type: string, format: date-time } } }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+    ReviewCreate:
+      type: object
+      additionalProperties: false
+      required: [rating, comment]
+      properties:
+        rating: { type: integer, minimum: 1, maximum: 5 }
+        title: { type: string }
+        comment: { type: string, minLength: 3 }
+        images: { type: array, items: { type: string, format: uri }, maxItems: 5 }
+      example: { rating: 5, title: Muy buena calidad, comment: La tela es cómoda y llegó a tiempo }
+    ReviewPatch:
+      type: object
+      description: |
+        Autor: rating, title y/o comment.
+        Moderador (admin, superadmin, support): status (published | hidden) y moderation_note obligatoria.
+      properties:
+        rating: { type: integer, minimum: 1, maximum: 5 }
+        title: { type: string }
+        comment: { type: string }
+        status: { type: string, enum: [published, hidden] }
+        moderation_note: { type: string }
+      example: { rating: 4, comment: Buena calidad, aunque la talla es un poco chica }
+    Tracking:
+      type: object
+      description: Documento de col_shipment_tracking (uno por envío de tb_shipments)
+      properties:
+        id: { type: string }
+        order_id: { type: integer }
+        seller_order_id: { type: integer }
+        shipment_id: { type: integer }
+        user_id: { type: integer }
+        seller_id: { type: integer }
+        carrier: { type: string, example: DHL }
+        tracking_number: { type: string, example: DHL-7764512 }
+        status: { type: string, enum: [preparando, en_transito, entregado, devuelto, cancelado] }
+        estimated_delivery: { type: string, format: date-time }
+        events:
+          type: array
+          description: Historial cronológico; nunca se borra
+          items:
+            type: object
+            properties:
+              timestamp: { type: string, format: date-time }
+              status: { type: string }
+              location: { type: string }
+              description: { type: string }
+              by: { type: integer }
+              role: { type: string }
+              request_id: { type: string }
+              correction: { type: boolean }
+        request_id: { type: string }
+    TrackingCreate:
+      type: object
+      additionalProperties: false
+      required: [shipment_id]
+      properties:
+        shipment_id: { type: integer, description: Id de tb_shipments que pertenece a este pedido }
+        carrier: { type: string }
+        tracking_number: { type: string }
+        estimated_delivery: { type: string, format: date-time }
+        description: { type: string }
+      example: { shipment_id: 6, carrier: DHL, tracking_number: DHL-7764512 }
+    TrackingEvent:
+      type: object
+      additionalProperties: false
+      required: [description]
+      description: |
+        Agrega un evento. Transiciones: preparando → en_transito | cancelado; en_transito → entregado | devuelto;
+        entregado → devuelto. El evento no puede ser anterior al último. Sincroniza tb_shipments en PostgreSQL.
+        correction = true (solo admin/superadmin) registra una corrección sin validar la transición.
+      properties:
+        status: { type: string, enum: [preparando, en_transito, entregado, devuelto, cancelado] }
+        description: { type: string }
+        location: { type: string }
+        timestamp: { type: string, format: date-time }
+        carrier: { type: string }
+        tracking_number: { type: string }
+        correction: { type: boolean }
+      example: { status: en_transito, description: Salió del centro de distribución, location: Puebla }
+    OrderCreate:
+      type: object
+      additionalProperties: false
+      required: [address_id, items]
+      properties:
+        address_id: { type: string, description: Id del domicilio en col_users_adress (debe ser del comprador) }
+        items:
+          type: array
+          minItems: 1
+          items:
+            type: object
+            required: [product_id, quantity]
+            properties:
+              product_id: { type: integer }
+              quantity: { type: integer, minimum: 1, maximum: 50 }
+              provider_id: { type: integer, description: Vendedor; si se omite se usa el dueño del producto }
+      example: { address_id: 'ID_DE_TU_DOMICILIO', items: [{ product_id: 349, quantity: 1 }, { product_id: 7349, quantity: 2 }] }
+    OrderSummary:
+      type: object
+      properties:
+        id: { type: integer }
+        order_key: { type: string }
+        user_id: { type: integer }
+        total_products: { type: integer }
+        total_cost: { type: number }
+        status_string: { type: string, enum: [Registered, Payed, Sended, Delivered, Devolved, Canceled] }
+        creation_date: { type: string, format: date-time }
+    OrderDetail:
+      allOf:
+        - $ref: '#/components/schemas/OrderSummary'
+        - type: object
+          properties:
+            shipping_address: { type: object, description: Copia del domicilio guardada en tb_user_addresses + tbd_address_components }
+            seller_orders:
+              type: array
+              items:
+                type: object
+                properties:
+                  id: { type: integer }
+                  seller_id: { type: integer }
+                  subtotal: { type: number }
+                  shipping_cost: { type: number }
+                  fulfillment_status: { type: string }
+                  items: { type: array, items: { type: object } }
+                  shipments: { type: array, items: { type: object } }
+            cancellations: { type: array, items: { type: object } }
+    Partial:
+      type: object
+      properties:
+        partial: { type: boolean, description: true si algún motor no respondió y el resultado está incompleto }
+        unavailable: { type: array, items: { type: string }, example: [] }
 paths:
   /health:
     get:
@@ -283,7 +498,7 @@ paths:
           description: Todo disponible
           content:
             application/json:
-              example: { status: ok, time: '2026-12-08T02:00:00.000Z', checks: { postgresql: { status: up, latency_ms: 2 } } }
+              example: { status: ok, time: '2026-12-08T02:00:00.000Z', checks: { postgresql: { status: up, latency_ms: 2 }, mongodb: { status: up, latency_ms: 3 } } }
         '503':
           description: Alguna dependencia no responde
   /api/v1/auth/login:
@@ -587,3 +802,298 @@ paths:
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
         '409': { $ref: '#/components/responses/Conflict' }
+  /api/v1/users/{uid}/addresses:
+    parameters:
+      - { name: uid, in: path, required: true, schema: { type: integer }, description: Id del usuario en tb_users }
+    get:
+      tags: [NoSQL · Domicilios]
+      summary: Listar domicilios del usuario (col_users_adress)
+      description: 'Roles: el propio usuario, admin, superadmin, support. Para otro usuario responde 404.'
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: '#/components/parameters/page'
+        - $ref: '#/components/parameters/limit'
+        - { name: include_inactive, in: query, schema: { type: boolean, default: false } }
+      responses:
+        '200': { description: Domicilios, content: { application/json: { schema: { type: object, properties: { data: { type: array, items: { $ref: '#/components/schemas/Address' } }, meta: { $ref: '#/components/schemas/PageMeta' } } } } } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+    post:
+      tags: [NoSQL · Domicilios]
+      summary: Crear domicilio
+      description: 'Roles: el propio usuario, admin, superadmin. El usuario debe existir y estar activo en PostgreSQL (no se crean documentos huérfanos). Máximo 10 activos.'
+      security: [{ bearerAuth: [] }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/AddressCreate' } } } }
+      responses:
+        '201': { description: Creado, content: { application/json: { schema: { $ref: '#/components/schemas/Address' } } } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+  /api/v1/users/{uid}/addresses/{id}:
+    parameters:
+      - { name: uid, in: path, required: true, schema: { type: integer } }
+      - { name: id, in: path, required: true, schema: { type: string }, description: ObjectId del domicilio }
+    get:
+      tags: [NoSQL · Domicilios]
+      summary: Consultar un domicilio
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Domicilio, content: { application/json: { schema: { $ref: '#/components/schemas/Address' } } } }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+    patch:
+      tags: [NoSQL · Domicilios]
+      summary: Editar domicilio
+      description: 'Roles: el propio usuario, admin, superadmin. Si el domicilio no pertenece al usuario de la ruta responde 404.'
+      security: [{ bearerAuth: [] }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/AddressPatch' } } } }
+      responses:
+        '200': { description: Actualizado, content: { application/json: { schema: { $ref: '#/components/schemas/Address' } } } }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+    delete:
+      tags: [NoSQL · Domicilios]
+      summary: Dar de baja un domicilio (baja lógica)
+      description: Pone status = false. Los pedidos guardan su propia copia del domicilio en PostgreSQL, así que no se afectan.
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Dado de baja }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /api/v1/users/{id}/profile:
+    get:
+      tags: [Usuarios]
+      summary: Perfil HÍBRIDO (usuario SQL + domicilios MongoDB)
+      description: 'Roles: el propio usuario, admin, superadmin, support. Si MongoDB no responde devuelve 200 con partial = true y addresses = null.'
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        '200': { description: Perfil, content: { application/json: { schema: { allOf: [{ $ref: '#/components/schemas/Partial' }, { type: object, properties: { user: { $ref: '#/components/schemas/User' }, orders_summary: { type: object }, addresses: { type: array, nullable: true, items: { $ref: '#/components/schemas/Address' } } } }] } } } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /api/v1/products/{id}/detail:
+    get:
+      tags: [Catálogo]
+      summary: Detalle HÍBRIDO (producto SQL + reseñas, promedio y conteo MongoDB)
+      description: 'Roles: todos. Si MongoDB no responde devuelve 200 con partial = true y reviews = null.'
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        '200': { description: Detalle, content: { application/json: { schema: { allOf: [{ $ref: '#/components/schemas/ProductDetail' }, { $ref: '#/components/schemas/Partial' }, { type: object, properties: { reviews: { type: object, nullable: true, properties: { count: { type: integer }, average_rating: { type: number }, verified_purchases: { type: integer }, distribution: { type: object }, latest: { type: array, items: { $ref: '#/components/schemas/Review' } } } } } }] } } } }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /api/v1/products/{pid}/reviews:
+    parameters:
+      - { name: pid, in: path, required: true, schema: { type: integer }, description: Id del producto en tb_products }
+    get:
+      tags: [NoSQL · Reseñas]
+      summary: Listar reseñas de un producto (col_products_reviews)
+      description: 'Público: solo publicadas. status = hidden | deleted | all solo para admin, superadmin y support.'
+      parameters:
+        - $ref: '#/components/parameters/page'
+        - $ref: '#/components/parameters/limit'
+        - { name: status, in: query, schema: { type: string, enum: [published, hidden, deleted, all], default: published } }
+        - { name: min_rating, in: query, schema: { type: integer, minimum: 1, maximum: 5 } }
+        - { name: verified, in: query, schema: { type: boolean } }
+        - { name: sort, in: query, schema: { type: string, enum: [recent, rating_desc, rating_asc], default: recent } }
+      responses:
+        '200': { description: Reseñas, content: { application/json: { schema: { type: object, properties: { data: { type: array, items: { $ref: '#/components/schemas/Review' } }, meta: { $ref: '#/components/schemas/PageMeta' } } } } } }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+    post:
+      tags: [NoSQL · Reseñas]
+      summary: Crear reseña
+      description: 'Roles: buyer, common. El producto debe existir y estar activo en PostgreSQL. Una reseña activa por usuario y producto (409). verified_purchase se calcula con los pedidos SQL.'
+      security: [{ bearerAuth: [] }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/ReviewCreate' } } } }
+      responses:
+        '201': { description: Creada, content: { application/json: { schema: { $ref: '#/components/schemas/Review' } } } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+  /api/v1/products/{pid}/reviews/{id}:
+    parameters:
+      - { name: pid, in: path, required: true, schema: { type: integer } }
+      - { name: id, in: path, required: true, schema: { type: string } }
+    get:
+      tags: [NoSQL · Reseñas]
+      summary: Consultar una reseña
+      responses:
+        '200': { description: Reseña, content: { application/json: { schema: { $ref: '#/components/schemas/Review' } } } }
+        '404': { $ref: '#/components/responses/NotFound' }
+    patch:
+      tags: [NoSQL · Reseñas]
+      summary: Editar reseña propia o moderarla
+      security: [{ bearerAuth: [] }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/ReviewPatch' } } } }
+      responses:
+        '200': { description: Actualizada, content: { application/json: { schema: { $ref: '#/components/schemas/Review' } } } }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+    delete:
+      tags: [NoSQL · Reseñas]
+      summary: Dar de baja una reseña (status = deleted)
+      description: 'Roles: autor, admin, superadmin.'
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Dada de baja }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /api/v1/orders:
+    get:
+      tags: [Pedidos]
+      summary: Listar pedidos
+      description: 'Comprador: los suyos. Vendedor: en los que participa. admin, superadmin, support: todos.'
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: '#/components/parameters/page'
+        - $ref: '#/components/parameters/limit'
+        - { name: status, in: query, schema: { type: string, enum: [Registered, Payed, Sended, Delivered, Devolved, Canceled] } }
+        - { name: user_id, in: query, description: Solo staff, schema: { type: integer } }
+        - { name: from, in: query, schema: { type: string, format: date-time } }
+        - { name: to, in: query, schema: { type: string, format: date-time } }
+        - { name: order, in: query, schema: { type: string, enum: [asc, desc], default: desc } }
+      responses:
+        '200': { description: Pedidos, content: { application/json: { schema: { type: object, properties: { data: { type: array, items: { $ref: '#/components/schemas/OrderSummary' } }, meta: { $ref: '#/components/schemas/PageMeta' } } } } } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+    post:
+      tags: [Pedidos]
+      summary: Crear pedido (HÍBRIDO e idempotente)
+      description: |
+        Rol: buyer. Requiere el encabezado **Idempotency-Key** (8 a 40 letras, números o guiones): si se reintenta con la
+        misma llave se devuelve el mismo pedido (200) sin duplicarlo.
+
+        1. Lee el domicilio en MongoDB y guarda una copia en PostgreSQL.
+        2. En una transacción SQL crea el pedido, un sub-pedido y un envío por vendedor, los artículos y descuenta inventario.
+        3. Crea en MongoDB el seguimiento de cada envío.
+
+        Si MongoDB falla en el paso 1 → 503 y no se escribe nada. Si falla en el paso 3 → **202** con
+        tracking_status = PENDING; el reconciliador crea los seguimientos cuando MongoDB vuelve, con el mismo request_id.
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: Idempotency-Key, in: header, required: true, schema: { type: string, example: pedido-buyer1-0001 } }
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/OrderCreate' } } } }
+      responses:
+        '200': { description: Reintento idempotente (mismo pedido) }
+        '201': { description: Pedido y seguimientos creados, content: { application/json: { schema: { $ref: '#/components/schemas/OrderDetail' } } } }
+        '202': { description: Pedido creado; seguimiento PENDIENTE (MongoDB no disponible) }
+        '400': { description: Falta Idempotency-Key }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+  /api/v1/orders/{id}:
+    get:
+      tags: [Pedidos]
+      summary: Detalle del pedido (SQL)
+      description: 'Comprador dueño, vendedor participante (solo sus sub-pedidos), admin, superadmin, support. Otro usuario: 404.'
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        '200': { description: Pedido, content: { application/json: { schema: { $ref: '#/components/schemas/OrderDetail' } } } }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /api/v1/orders/{id}/detail:
+    get:
+      tags: [Pedidos]
+      summary: Detalle HÍBRIDO (pedido SQL + historial de seguimiento MongoDB)
+      description: Incluye tracking_pending_shipments (envíos cuyo seguimiento aún no existe). Si MongoDB no responde, partial = true.
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        '200': { description: Detalle, content: { application/json: { schema: { allOf: [{ $ref: '#/components/schemas/OrderDetail' }, { $ref: '#/components/schemas/Partial' }, { type: object, properties: { tracking: { type: array, nullable: true, items: { $ref: '#/components/schemas/Tracking' } }, tracking_pending_shipments: { type: array, items: { type: integer } } } }] } } } }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /api/v1/orders/{id}/status:
+    patch:
+      tags: [Pedidos]
+      summary: Cambiar estado del pedido (HÍBRIDO)
+      description: |
+        Transiciones: Registered → Payed | Canceled; Payed → Sended | Canceled; Sended → Delivered; Delivered → Devolved.
+        admin, superadmin y support pueden hacer cualquier transición válida; el comprador solo puede cancelar (con reason).
+        Actualiza sub-pedidos y envíos en PostgreSQL y agrega el evento en el seguimiento de MongoDB, en la misma transacción:
+        si MongoDB falla, no se cambia nada (503). Cancelar regresa el inventario y registra tb_order_cancellations.
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [status]
+              properties:
+                status: { type: string, enum: [Payed, Sended, Delivered, Devolved, Canceled] }
+                reason: { type: string, description: Obligatoria para Canceled }
+              example: { status: Payed }
+      responses:
+        '200': { description: Estado cambiado, content: { application/json: { schema: { $ref: '#/components/schemas/OrderDetail' } } } }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+  /api/v1/orders/{oid}/tracking:
+    parameters:
+      - { name: oid, in: path, required: true, schema: { type: integer }, description: Id del pedido en tbb_orders }
+    get:
+      tags: [NoSQL · Seguimiento]
+      summary: Historial de seguimiento del pedido (col_shipment_tracking)
+      description: 'Comprador dueño, vendedor (solo sus envíos), admin, superadmin, support. Eventos en orden cronológico.'
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Seguimientos, content: { application/json: { schema: { type: object, properties: { order_id: { type: integer }, data: { type: array, items: { $ref: '#/components/schemas/Tracking' } } } } } } }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+    post:
+      tags: [NoSQL · Seguimiento]
+      summary: Crear seguimiento de un envío existente
+      description: 'Vendedor del envío, support, admin, superadmin. El envío debe existir en tb_shipments y pertenecer al pedido; uno por envío (409).'
+      security: [{ bearerAuth: [] }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/TrackingCreate' } } } }
+      responses:
+        '201': { description: Creado, content: { application/json: { schema: { $ref: '#/components/schemas/Tracking' } } } }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+  /api/v1/orders/{oid}/tracking/{id}:
+    parameters:
+      - { name: oid, in: path, required: true, schema: { type: integer } }
+      - { name: id, in: path, required: true, schema: { type: string } }
+    get:
+      tags: [NoSQL · Seguimiento]
+      summary: Consultar un seguimiento
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Seguimiento, content: { application/json: { schema: { $ref: '#/components/schemas/Tracking' } } } }
+        '404': { $ref: '#/components/responses/NotFound' }
+    patch:
+      tags: [NoSQL · Seguimiento]
+      summary: Agregar evento / cambiar estado (conserva el historial)
+      security: [{ bearerAuth: [] }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/TrackingEvent' } } } }
+      responses:
+        '200': { description: Actualizado, content: { application/json: { schema: { $ref: '#/components/schemas/Tracking' } } } }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { description: Transición no permitida }
+        '422': { $ref: '#/components/responses/ValidationError' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+    delete:
+      tags: [NoSQL · Seguimiento]
+      summary: No permitido (405) — el historial se protege
+      description: El seguimiento es evidencia de trazabilidad y no se elimina. Un administrador registra correcciones con PATCH y correction = true.
+      security: [{ bearerAuth: [] }]
+      responses:
+        '405': { description: Método no permitido }

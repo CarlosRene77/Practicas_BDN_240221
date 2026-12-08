@@ -15,6 +15,10 @@ import { authRouter } from './routes/auth.js';
 import { productsRouter } from './routes/products.js';
 import { usersRouter } from './routes/users.js';
 import { categoriesRouter } from './routes/categories.js';
+import { addressesRouter } from './routes/addresses.js';
+import { reviewsRouter } from './routes/reviews.js';
+import { trackingRouter } from './routes/tracking.js';
+import { ordersRouter } from './routes/orders.js';
 
 const openapi = parse(readFileSync(new URL('./docs/openapi.yaml', import.meta.url), 'utf8'));
 openapi.servers = [{ url: config.publicBaseUrl, description: 'Servidor actual' }];
@@ -44,9 +48,13 @@ app.use(healthRouter);
 const v1 = express.Router();
 v1.use(authenticate);
 v1.use('/auth', authRouter);
+v1.use('/users/:uid/addresses', addressesRouter);
 v1.use('/users', usersRouter);
+v1.use('/products/:pid/reviews', reviewsRouter);
 v1.use('/products', productsRouter);
 v1.use('/categories', categoriesRouter);
+v1.use('/orders/:oid/tracking', trackingRouter);
+v1.use('/orders', ordersRouter);
 v1.use(() => { throw notFound('Ruta no encontrada'); });
 app.use('/api/v1', v1);
 

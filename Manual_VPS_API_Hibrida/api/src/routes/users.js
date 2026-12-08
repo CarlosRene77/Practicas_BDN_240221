@@ -7,6 +7,8 @@ import { validate } from '../utils/validate.js';
 import { paginationSchema, pageMeta } from '../utils/pagination.js';
 import { forbidden, notFound, badRequest } from '../utils/httpError.js';
 import { isAdmin } from '../utils/access.js';
+import { col, toApi, isMongoUnavailable, notQuarantined } from '../db/mongo.js';
+import { logMongo } from '../services/mongoAudit.js';
 
 export const usersRouter = Router();
 
@@ -120,6 +122,35 @@ usersRouter.get('/:id', requireAuth, async (req, res) => {
   const user = await fetchUser({ query }, id);
   if (!user) throw notFound('Usuario no encontrado');
   res.json(user);
+});
+
+// ---------------------------------------------------------------------
+// GET /users/:id/profile · HÍBRIDO: usuario (PostgreSQL) + domicilios (MongoDB)
+// Si MongoDB no responde se devuelve lo de SQL marcado como PARCIAL.
+// ---------------------------------------------------------------------
+usersRouter.get('/:id/profile', requireAuth, async (req, res) => {
+  const { id } = validate(idParam, req.params);
+  req.ctx.auditResource = 'tb_users+col_users_adress';
+  req.ctx.auditRecordId = String(id);
+  if (!canSeeUser(req.user, id)) throw notFound('Usuario no encontrado');
+  const user = await fetchUser({ query }, id);
+  if (!user) throw notFound('Usuario no encontrado');
+  const stats = await query(
+    `SELECT count(*) AS total_orders, COALESCE(sum(total_cost), 0) AS total_spent, max(creation_date) AS last_order
+       FROM tbb_orders WHERE user_id = $1 AND status_string <> 'Canceled'`, [id]);
+  const profile = { user, orders_summary: stats.rows[0], addresses: null, partial: false, unavailable: [] };
+  try {
+    const docs = await col.addresses().find({ user_id: id, status: { $ne: false }, ...notQuarantined })
+      .sort({ is_default: -1, created_at: -1 }).toArray();
+    profile.addresses = docs.map(toApi);
+    await logMongo(req.ctx, { collection: 'col_users_adress', operation: 'READ', description: `Perfil híbrido del usuario ${id}: ${docs.length} domicilio(s)` });
+  } catch (err) {
+    if (!isMongoUnavailable(err)) throw err;
+    profile.partial = true;
+    profile.unavailable.push('mongodb');
+    req.ctx.auditDescription = `Perfil del usuario ${id} PARCIAL: MongoDB no disponible`;
+  }
+  res.json(profile);
 });
 
 // ---------------------------------------------------------------------

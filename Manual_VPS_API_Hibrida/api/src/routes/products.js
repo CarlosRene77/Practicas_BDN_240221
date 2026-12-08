@@ -6,6 +6,8 @@ import { validate } from '../utils/validate.js';
 import { paginationSchema, pageMeta } from '../utils/pagination.js';
 import { notFound, unprocessable } from '../utils/httpError.js';
 import { isAdmin, assertCanManageProduct } from '../utils/access.js';
+import { col, toApi, isMongoUnavailable, notQuarantined } from '../db/mongo.js';
+import { logMongo } from '../services/mongoAudit.js';
 
 export const productsRouter = Router();
 
@@ -68,6 +70,47 @@ productsRouter.get('/:id', async (req, res) => {
   req.ctx.auditRecordId = String(id);
   if (!rows[0] || (!rows[0].status && !isAdmin(req.user))) throw notFound('Producto no encontrado');
   res.json(await withSellers(rows[0]));
+});
+
+// GET /products/:id/detail · HÍBRIDO: producto (PostgreSQL) + reseñas, promedio y conteo (MongoDB)
+productsRouter.get('/:id/detail', async (req, res) => {
+  const { id } = validate(z.object({ id: z.coerce.number().int().positive() }), req.params);
+  req.ctx.auditResource = 'tb_products+col_products_reviews';
+  req.ctx.auditRecordId = String(id);
+  const { rows } = await query(
+    `SELECT ${PUBLIC_FIELDS},
+            COALESCE((SELECT json_agg(json_build_object('id', c.id, 'name', c.name))
+                        FROM tbd_products_categories pc JOIN tbc_categories c ON c.id = pc.category_id
+                       WHERE pc.product_id = p.id AND pc.status), '[]') AS categories
+       FROM tb_products p WHERE p.id = $1`, [id]);
+  if (!rows[0] || (!rows[0].status && !isAdmin(req.user))) throw notFound('Producto no encontrado');
+  const detail = { ...(await withSellers(rows[0])), reviews: null, partial: false, unavailable: [] };
+  try {
+    const match = { product_id: id, status: 'published', ...notQuarantined };
+    const [agg] = await col.reviews().aggregate([
+      { $match: match },
+      { $facet: {
+        summary: [{ $group: { _id: null, count: { $sum: 1 }, average: { $avg: '$rating' }, verified: { $sum: { $cond: ['$verified_purchase', 1, 0] } } } }],
+        distribution: [{ $group: { _id: '$rating', n: { $sum: 1 } } }, { $sort: { _id: -1 } }],
+        latest: [{ $sort: { created_at: -1 } }, { $limit: 5 }],
+      } },
+    ]).toArray();
+    const s = agg.summary[0] ?? { count: 0, average: null, verified: 0 };
+    detail.reviews = {
+      count: s.count,
+      average_rating: s.average === null ? null : Math.round(s.average * 100) / 100,
+      verified_purchases: s.verified,
+      distribution: Object.fromEntries([5, 4, 3, 2, 1].map((r) => [r, agg.distribution.find((d) => d._id === r)?.n ?? 0])),
+      latest: agg.latest.map(toApi),
+    };
+    await logMongo(req.ctx, { collection: 'col_products_reviews', operation: 'READ', description: `Detalle híbrido del producto ${id}: ${s.count} reseña(s), promedio ${detail.reviews.average_rating}` });
+  } catch (err) {
+    if (!isMongoUnavailable(err)) throw err;
+    detail.partial = true;
+    detail.unavailable.push('mongodb');
+    req.ctx.auditDescription = `Detalle del producto ${id} PARCIAL: MongoDB no disponible`;
+  }
+  res.json(detail);
 });
 
 async function withSellers(product) {
