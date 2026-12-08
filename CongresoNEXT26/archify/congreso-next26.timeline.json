@@ -3,7 +3,7 @@
   "diagram_type": "timeline",
   "meta": {
     "title": "Congreso NEXT 2026 · Línea de tiempo",
-    "subtitle": "23 actividades del 23 al 27 de noviembre de 2026 · UTXJ. Carriles por sede; color por estado: acción = asistí, alerta = entrada cerrada, cambio = taller.",
+    "subtitle": "23 actividades del 23 al 27 de noviembre de 2026 · UTXJ. Carriles por sede; color por estado: acción = asistí, cambio = taller.",
     "output": "linea-tiempo-archify.html",
     "locale": "es",
     "evidence": "observed",
@@ -37,9 +37,9 @@
       "id": "lun23-0900",
       "at": "2026-11-23T09:00:00-06:00",
       "title": "De las Palabras a la Inteligencia Artificial: PLN en Español",
-      "detail": "Conferencia · Dr. Victor Giovanni Morales Trujillo · Virtual · Entrada cerrada",
+      "detail": "Conferencia · Dr. Victor Giovanni Morales Trujillo · Virtual · Asistí",
       "lane": "virtual",
-      "kind": "alert"
+      "kind": "action"
     },
     {
       "id": "lun23-1000",
@@ -53,9 +53,9 @@
       "id": "lun23-1100",
       "at": "2026-11-23T11:00:00-06:00",
       "title": "No se acabó el futuro: cómo trabajar con IA, LLMs y agentes sin quedarte atrás",
-      "detail": "Conferencia · Mtra. Erika Vilches González · Virtual · Entrada cerrada",
+      "detail": "Conferencia · Mtra. Erika Vilches González · Virtual · Asistí",
       "lane": "virtual",
-      "kind": "alert"
+      "kind": "action"
     },
     {
       "id": "lun23-1300",
@@ -85,17 +85,17 @@
       "id": "lun23-1600",
       "at": "2026-11-23T16:00:00-06:00",
       "title": "Multimodal Architecture for Mobile Robot Navigation Combining Natural Language Commands and Learning from Demonstration",
-      "detail": "Conferencia · Mtro. Alexander Agudelo Cardenas · Virtual · Entrada cerrada",
+      "detail": "Conferencia · Mtro. Alexander Agudelo Cardenas · Virtual · Asistí",
       "lane": "virtual",
-      "kind": "alert"
+      "kind": "action"
     },
     {
       "id": "lun23-1700",
       "at": "2026-11-23T17:00:00-06:00",
       "title": "Análisis de datos para la toma de decisiones estratégicas",
-      "detail": "Conferencia · Dra. Lesly Katherin Herrera Riveros · Virtual · Entrada cerrada",
+      "detail": "Conferencia · Dra. Lesly Katherin Herrera Riveros · Virtual · Asistí",
       "lane": "virtual",
-      "kind": "alert"
+      "kind": "action"
     },
     {
       "id": "mie25-0900",

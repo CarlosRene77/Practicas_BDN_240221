@@ -16,11 +16,11 @@ window.NEXT_STATUS = {
 
 window.NEXT_ACTIVITIES = [
   // Lunes 23 — Virtual
-  { id: "lun23-0900", day: "lun23", time: "09:00", kind: "Conferencia", place: "Virtual", status: "cerrada",
+  { id: "lun23-0900", day: "lun23", time: "09:00", kind: "Conferencia", place: "Virtual", status: "asisti",
     title: "De las Palabras a la Inteligencia Artificial: PLN en Español", speaker: "Dr. Victor Giovanni Morales Trujillo" },
   { id: "lun23-1000", day: "lun23", time: "10:00", kind: "Conferencia", place: "Virtual", status: "asisti",
     title: "Innovación digital con Inteligencia Artificial responsable e inclusiva: sesgos algorítmicos, transparencia y representación equitativa", speaker: "Dra. Yenny Villuendas-Rey" },
-  { id: "lun23-1100", day: "lun23", time: "11:00", kind: "Conferencia", place: "Virtual", status: "cerrada",
+  { id: "lun23-1100", day: "lun23", time: "11:00", kind: "Conferencia", place: "Virtual", status: "asisti",
     title: "No se acabó el futuro: cómo trabajar con IA, LLMs y agentes sin quedarte atrás", speaker: "Mtra. Erika Vilches González" },
   { id: "lun23-1300", day: "lun23", time: "13:00", kind: "Conferencia", place: "Virtual", status: "asisti",
     title: "Hackeando Mentes: La ingeniería Social y su impacto en México", speaker: "MGTI Ricardo Luis Ignacio Sánchez" },
@@ -28,9 +28,9 @@ window.NEXT_ACTIVITIES = [
     title: "Ask Me Anything: Pregunta lo que quieras a un Ex-Googler y emprendedor en IA Responsable", speaker: "Dr. Héctor Manuel Pérez Urbina" },
   { id: "lun23-1500", day: "lun23", time: "15:00", kind: "Conferencia", place: "Virtual", status: "asisti",
     title: "IA en entornos de desarrollo reales", speaker: "I.S.C Irving Jahir Ramírez Flores" },
-  { id: "lun23-1600", day: "lun23", time: "16:00", kind: "Conferencia", place: "Virtual", status: "cerrada",
+  { id: "lun23-1600", day: "lun23", time: "16:00", kind: "Conferencia", place: "Virtual", status: "asisti",
     title: "Multimodal Architecture for Mobile Robot Navigation Combining Natural Language Commands and Learning from Demonstration", speaker: "Mtro. Alexander Agudelo Cardenas" },
-  { id: "lun23-1700", day: "lun23", time: "17:00", kind: "Conferencia", place: "Virtual", status: "cerrada",
+  { id: "lun23-1700", day: "lun23", time: "17:00", kind: "Conferencia", place: "Virtual", status: "asisti",
     title: "Análisis de datos para la toma de decisiones estratégicas", speaker: "Dra. Lesly Katherin Herrera Riveros" },
 
   // Miércoles 25 — Centro Cultural Xicotepec

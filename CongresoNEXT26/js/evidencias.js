@@ -3,28 +3,36 @@
 const EV = "assets/evidencias/lunes-23/";
 window.NEXT_FILE_EVIDENCE = {
   "lun23-0900": [
-    { src: EV + "0900-morales-trujillo.jpg", description: "Zoom 23/11/2026 10:07 — sesión de la conferencia del Dr. Victor Giovanni Morales Trujillo con el moderador; aparezco como Adrian Rios Gomez" }
+    { src: EV + "0900-morales-trujillo.jpg", description: "Zoom 23/11/2026 10:07 — sesión de la conferencia del Dr. Victor Giovanni Morales Trujillo con el moderador; aparezco como Adrian Rios Gomez" },
+    { src: "assets/evidencias/lunes-23/0900-morales-trujillo-2.jpg", description: "Sesion en vivo desde mi movil" }
   ],
   "lun23-1000": [
-    { src: EV + "1000-villuendas-rey.jpg", description: "Zoom 23/11/2026 10:11 — presentación de la Dra. Yenny Villuendas Rey" }
+    { src: EV + "1000-villuendas-rey.jpg", description: "Zoom 23/11/2026 10:11 — presentación de la Dra. Yenny Villuendas Rey" },
+    { src: "assets/evidencias/lunes-23/1000-villuendas-rey-2.jpg", description: "Conferencia con Dra. Yenny" }
   ],
   "lun23-1100": [
-    { src: EV + "1100-vilches-gonzalez.jpg", description: "Zoom 23/11/2026 11:24 — conferencia de la Mtra. Erika Vilches González" }
+    { src: EV + "1100-vilches-gonzalez.jpg", description: "Zoom 23/11/2026 11:24 — conferencia de la Mtra. Erika Vilches González" },
+    { src: "assets/evidencias/lunes-23/1100-vilches-gonzalez-2.jpg", description: "Conferencia con Mtra. Erika" }
   ],
   "lun23-1300": [
-    { src: EV + "1300-ignacio-sanchez.jpg", description: "Zoom 23/11/2026 13:19 — conferencia del MGTI Ricardo Luis Ignacio Sánchez" }
+    { src: EV + "1300-ignacio-sanchez.jpg", description: "Zoom 23/11/2026 13:19 — conferencia del MGTI Ricardo Luis Ignacio Sánchez" },
+    { src: "assets/evidencias/lunes-23/1300-ignacio-sanchez-2.jpg", description: "Conferencia con MGTI. Ricardo" }
   ],
   "lun23-1400": [
-    { src: EV + "1400-perez-urbina.jpg", description: "Zoom 23/11/2026 14:16 — Ask Me Anything con el Dr. Héctor Manuel Pérez Urbina" }
+    { src: EV + "1400-perez-urbina.jpg", description: "Zoom 23/11/2026 14:16 — Ask Me Anything con el Dr. Héctor Manuel Pérez Urbina" },
+    { src: "assets/evidencias/lunes-23/1400-perez-urbina-2.jpg", description: "Conferencia con el Dr. Héctor" }
   ],
   "lun23-1500": [
-    { src: EV + "1500-ramirez-flores.jpg", description: "Zoom 23/11/2026 14:58 — presentación del Ing. Irving Jahir Ramírez Flores" }
+    { src: EV + "1500-ramirez-flores.jpg", description: "Zoom 23/11/2026 14:58 — presentación del Ing. Irving Jahir Ramírez Flores" },
+    { src: "assets/evidencias/lunes-23/1500-ramirez-flores-2.jpg", description: "Conferencia con I. S. C. Irving" }
   ],
   "lun23-1600": [
-    { src: EV + "1600-agudelo-cardenas.jpg", description: "Zoom 23/11/2026 15:51 — presentación del Mtro. Alexander Agudelo Cardenas" }
+    { src: EV + "1600-agudelo-cardenas.jpg", description: "Zoom 23/11/2026 15:51 — presentación del Mtro. Alexander Agudelo Cardenas" },
+    { src: "assets/evidencias/lunes-23/1600-agudelo-cardenas-2.jpg", description: "Conferencia con Mtro. Alexander" }
   ],
   "lun23-1700": [
-    { src: EV + "1700-herrera-riveros.jpg", description: "Zoom 23/11/2026 16:59 — presentación de la Dra. Lesly Katherin Herrera Riveros" }
+    { src: EV + "1700-herrera-riveros.jpg", description: "Zoom 23/11/2026 16:59 — presentación de la Dra. Lesly Katherin Herrera Riveros" },
+    { src: "assets/evidencias/lunes-23/1700-herrera-riveros-2.jpg", description: "Conferencia con la Dra. Lesly" }
   ]
 };
 
