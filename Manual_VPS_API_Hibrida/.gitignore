@@ -16,3 +16,6 @@ Thumbs.db
 
 # Bitácora pendiente local de la API
 api/data/
+
+# Variables del despliegue en el VPS (contraseñas)
+deploy/*.env
