@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: API E-Commerce híbrida (PostgreSQL + MongoDB)
-  version: 0.3.0
+  version: 0.4.0
   description: |
     Optativa I · Bases de Datos en la Nube · Unidad 3 · UTXJ.
 
@@ -36,6 +36,11 @@ tags:
     description: col_shipment_tracking (MongoDB), ligado a tb_shipments
   - name: Catálogo
     description: Productos (tb_products, tbd_products_users_providers, tbd_products_categories) y categorías (tbc_categories)
+  - name: Bitácoras
+    description: |
+      Auditoría de solo lectura: tb_logs (PostgreSQL) y col_logs (MongoDB).
+      Acceso: superadmin, admin y support (support no ve before/after).
+      Cada consulta a la bitácora también queda registrada en tb_logs.
 components:
   securitySchemes:
     bearerAuth:
@@ -52,6 +57,15 @@ components:
       in: query
       description: Máximo 100
       schema: { type: integer, minimum: 1, maximum: 100, default: 20 }
+    logActor: { name: actor_id, in: query, description: Id del usuario que hizo la acción, schema: { type: integer } }
+    logRole: { name: role, in: query, schema: { type: string, enum: [superadmin, admin, seller, buyer, support, common, not_registered, technical] } }
+    logOperation: { name: operation, in: query, schema: { type: string, enum: [CREATE, READ, UPDATE, DELETE, AUTH, SIMULATION, OTHER] } }
+    logOutcome: { name: outcome, in: query, schema: { type: string, enum: [SUCCESS, DENIED, ERROR, PENDING] } }
+    logResource: { name: resource, in: query, description: Tabla SQL (p. ej. tbb_orders) o colección Mongo (p. ej. col_products_reviews), schema: { type: string } }
+    logRequest: { name: request_id, in: query, schema: { type: string } }
+    logSource: { name: source, in: query, schema: { type: string, enum: [trigger, api, graphql, simulation, migration, reconciliation] } }
+    logFrom: { name: from, in: query, description: 'Fecha/hora inicial ISO 8601, p. ej. 2026-12-08T00:00:00Z', schema: { type: string, format: date-time } }
+    logTo: { name: to, in: query, description: Fecha/hora final ISO 8601, schema: { type: string, format: date-time } }
   responses:
     Unauthorized:
       description: Falta el token, es inválido o expiró
@@ -1099,3 +1113,100 @@ paths:
       security: [{ bearerAuth: [] }]
       responses:
         '405': { description: Método no permitido }
+  /api/v1/logs:
+    get:
+      tags: [Bitácoras]
+      summary: Bitácora HÍBRIDA (tb_logs + col_logs ordenados por fecha)
+      description: Une ambos motores con los mismos filtros. Si MongoDB no responde devuelve status = partial solo con SQL. page × limit ≤ 5000.
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: '#/components/parameters/page'
+        - $ref: '#/components/parameters/limit'
+        - $ref: '#/components/parameters/logActor'
+        - $ref: '#/components/parameters/logRole'
+        - $ref: '#/components/parameters/logOperation'
+        - $ref: '#/components/parameters/logOutcome'
+        - $ref: '#/components/parameters/logResource'
+        - $ref: '#/components/parameters/logRequest'
+        - $ref: '#/components/parameters/logSource'
+        - $ref: '#/components/parameters/logFrom'
+        - $ref: '#/components/parameters/logTo'
+      responses:
+        '200': { description: Eventos de ambos motores con sources (total por motor) }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+  /api/v1/logs/sql:
+    get:
+      tags: [Bitácoras]
+      summary: Bitácora SQL (tb_logs)
+      description: Incluye eventos de triggers (cambios de datos con before/after), de la API (uno por solicitud), de GraphQL y los migrados de MySQL.
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: '#/components/parameters/page'
+        - $ref: '#/components/parameters/limit'
+        - $ref: '#/components/parameters/logActor'
+        - $ref: '#/components/parameters/logRole'
+        - $ref: '#/components/parameters/logOperation'
+        - $ref: '#/components/parameters/logOutcome'
+        - $ref: '#/components/parameters/logResource'
+        - $ref: '#/components/parameters/logRequest'
+        - $ref: '#/components/parameters/logSource'
+        - $ref: '#/components/parameters/logFrom'
+        - $ref: '#/components/parameters/logTo'
+      responses:
+        '200': { description: Eventos de tb_logs }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+  /api/v1/logs/nosql:
+    get:
+      tags: [Bitácoras]
+      summary: Bitácora NoSQL (col_logs)
+      description: 'Eventos de MongoDB (API REST y GraphQL). Los registros de la Unidad 2 se muestran con format: legacy_u2.'
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: '#/components/parameters/page'
+        - $ref: '#/components/parameters/limit'
+        - $ref: '#/components/parameters/logActor'
+        - $ref: '#/components/parameters/logRole'
+        - $ref: '#/components/parameters/logOperation'
+        - $ref: '#/components/parameters/logOutcome'
+        - $ref: '#/components/parameters/logResource'
+        - $ref: '#/components/parameters/logRequest'
+        - $ref: '#/components/parameters/logSource'
+        - $ref: '#/components/parameters/logFrom'
+        - $ref: '#/components/parameters/logTo'
+      responses:
+        '200': { description: Eventos de col_logs }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+  /api/v1/logs/requests/{requestId}:
+    get:
+      tags: [Bitácoras]
+      summary: Todo lo que ocurrió en una solicitud (correlación por request_id)
+      description: Línea de tiempo con el evento de la API, los cambios SQL de los triggers y los eventos de MongoDB que comparten el mismo X-Request-Id.
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: requestId, in: path, required: true, schema: { type: string }, example: req-147e99b4-8d30-41bd-84ba-8defd6aca651 }
+      responses:
+        '200': { description: Línea de tiempo y resumen por motor y recurso }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /api/v1/logs/statistics:
+    get:
+      tags: [Bitácoras]
+      summary: Estadísticas de la bitácora (ambos motores)
+      description: Totales por resultado, rol, operación, origen, tablas/colecciones más auditadas y por día. Por defecto los últimos 30 días.
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: '#/components/parameters/logFrom'
+        - $ref: '#/components/parameters/logTo'
+      responses:
+        '200': { description: Estadísticas }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '422': { $ref: '#/components/responses/ValidationError' }

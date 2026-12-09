@@ -29,7 +29,8 @@ export function apiAudit(req, res, next) {
       httpStatus: res.statusCode,
       durationMs,
       description: ctx.auditDescription
-        || `${req.method} ${ctx.endpoint} -> ${res.statusCode}${ctx.errorCode ? ` (${ctx.errorCode})` : ''}`,
+        ? `${ctx.auditDescription} -> ${res.statusCode}${ctx.errorCode ? ` (${ctx.errorCode})` : ''}`
+        : `${req.method} ${ctx.endpoint} -> ${res.statusCode}${ctx.errorCode ? ` (${ctx.errorCode})` : ''}`,
     });
   });
   next();
