@@ -1,0 +1,38 @@
+# Despliegue de la Unidad 3 en el VPS (API REST + GraphQL protegido)
+# Se une a la red del stack del equipo para llegar a postgres_u1 y mongodb_u2 por nombre.
+# Los puertos se publican SOLO en 127.0.0.1: desde Internet únicamente se entra por Nginx (HTTPS).
+#
+# Uso (en el VPS, dentro de esta carpeta):
+#   sudo docker compose up -d --build
+#   sudo docker compose ps
+#   sudo docker compose logs -f api
+name: u3_api_hibrida
+
+services:
+  api:
+    build: ../api
+    container_name: api_u3
+    env_file: ./api.env
+    ports:
+      - "127.0.0.1:3000:3000"
+    volumes:
+      - api_data:/app/data
+    networks: [ecommerce_net]
+    restart: unless-stopped
+
+  graphql:
+    build: ../graphql
+    container_name: graphql_u3
+    env_file: ./graphql.env
+    ports:
+      - "127.0.0.1:4001:4000"
+    networks: [ecommerce_net]
+    restart: unless-stopped
+
+volumes:
+  api_data:
+
+networks:
+  ecommerce_net:
+    external: true
+    name: manual_vps_bds_nosql_ecommerce_net

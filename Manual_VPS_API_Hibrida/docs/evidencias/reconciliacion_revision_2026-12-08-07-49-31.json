@@ -1,0 +1,36 @@
+{
+  "aplicado": false,
+  "fecha": "2026-12-08T07:49:31.870Z",
+  "colecciones": {
+    "col_users_adress": {
+      "revisados": 5,
+      "huerfanos": 0,
+      "detalle": []
+    },
+    "col_products_reviews": {
+      "revisados": 11,
+      "huerfanos": 0,
+      "detalle": []
+    },
+    "col_shipment_tracking": {
+      "revisados": 5,
+      "huerfanos": 0,
+      "detalle": []
+    }
+  },
+  "resenas_duplicadas": {
+    "grupos": 1,
+    "ocultadas": [
+      {
+        "id": "6b00fc410f1e34d4a4673d5e",
+        "producto": 900,
+        "usuario": 4
+      }
+    ]
+  },
+  "seguimientos_pendientes": "se revisan al aplicar",
+  "estados_distintos_sql": {
+    "revisados": 5,
+    "diferencias": []
+  }
+}

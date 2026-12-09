@@ -1,0 +1,21 @@
+# Secretos
+.env
+*.pem
+*.key
+
+# Dependencias y compilados
+node_modules/
+__pycache__/
+*.pyc
+.venv/
+dist/
+
+# Sistema
+.DS_Store
+Thumbs.db
+
+# Bitácora pendiente local de la API
+api/data/
+
+# Variables del despliegue en el VPS (contraseñas)
+deploy/*.env

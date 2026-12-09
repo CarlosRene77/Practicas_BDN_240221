@@ -1,0 +1,172 @@
+carlos@srv2036562:~/u3_sql$ PG_SUPERUSER=admin_pg bash migrar_en_vps.sh
+>> Contenedor: postgres_u1   Superusuario: admin_pg   Base nueva: db_ecommerce
+>> Respaldando PostgreSQL completo...
+>> Respaldando MongoDB...
+total 12K
+-rw-rw-r-- 1 carlos carlos 6.9K Dec  8 01:14 mongodb_u2_antes_u3_20261208_011421.archive.gz
+-rw-rw-r-- 1 carlos carlos 2.7K Dec  8 01:14 postgres_u1_antes_u3_20261208_011421.sql.gz
+CREATE DATABASE
+>> Ejecutando 01_schema.sql ...
+   listo en 0 s
+>> Ejecutando 02_data.sql ...
+   listo en 3 s
+>> Ejecutando 03_post_load.sql ...
+NOTICE:  Integridad referencial verificada en todas las llaves foráneas.
+  role  | usuarios
+--------+----------
+ buyer  |        5
+ common |    10234
+ seller |        1
+(3 rows)
+
+   listo en 523 s
+>> Ejecutando 04_audit.sql ...
+NOTICE:  trigger "trg_tb_users_touch" for relation "tb_users" does not exist, skipping
+NOTICE:  trigger "trg_tb_people_touch" for relation "tb_people" does not exist, skipping
+NOTICE:  trigger "trg_tb_user_addresses_touch" for relation "tb_user_addresses" does not exist, skipping
+NOTICE:  trigger "trg_tbd_address_components_touch" for relation "tbd_address_components" does not exist, skipping
+NOTICE:  trigger "trg_tbc_categories_touch" for relation "tbc_categories" does not exist, skipping
+NOTICE:  trigger "trg_tbd_products_categories_touch" for relation "tbd_products_categories" does not exist, skipping
+NOTICE:  trigger "trg_tb_products_touch" for relation "tb_products" does not exist, skipping
+NOTICE:  trigger "trg_tbd_products_users_providers_touch" for relation "tbd_products_users_providers" does not exist, skipping
+NOTICE:  trigger "trg_tbd_users_wishlist_products_touch" for relation "tbd_users_wishlist_products" does not exist, skipping
+NOTICE:  trigger "trg_tb_carts_touch" for relation "tb_carts" does not exist, skipping
+NOTICE:  trigger "trg_tbb_orders_touch" for relation "tbb_orders" does not exist, skipping
+NOTICE:  trigger "trg_tb_seller_orders_touch" for relation "tb_seller_orders" does not exist, skipping
+NOTICE:  trigger "trg_tb_shipments_touch" for relation "tb_shipments" does not exist, skipping
+NOTICE:  trigger "trg_tb_order_cancellations_touch" for relation "tb_order_cancellations" does not exist, skipping
+NOTICE:  trigger "trg_tbd_user_payment_methods_touch" for relation "tbd_user_payment_methods" does not exist, skipping
+NOTICE:  trigger "trg_tbc_payment_methods_types_touch" for relation "tbc_payment_methods_types" does not exist, skipping
+NOTICE:  trigger "trg_tb_payments_touch" for relation "tb_payments" does not exist, skipping
+NOTICE:  trigger "trg_tb_refunds_touch" for relation "tb_refunds" does not exist, skipping
+NOTICE:  trigger "trg_tb_users_audit" for relation "tb_users" does not exist, skipping
+NOTICE:  trigger "trg_tb_people_audit" for relation "tb_people" does not exist, skipping
+NOTICE:  trigger "trg_tb_user_addresses_audit" for relation "tb_user_addresses" does not exist, skipping
+NOTICE:  trigger "trg_tbd_address_components_audit" for relation "tbd_address_components" does not exist, skipping
+NOTICE:  trigger "trg_tbc_categories_audit" for relation "tbc_categories" does not exist, skipping
+NOTICE:  trigger "trg_tbd_products_categories_audit" for relation "tbd_products_categories" does not exist, skipping
+NOTICE:  trigger "trg_tb_products_audit" for relation "tb_products" does not exist, skipping
+NOTICE:  trigger "trg_tbd_products_users_providers_audit" for relation "tbd_products_users_providers" does not exist, skipping
+NOTICE:  trigger "trg_tbd_users_wishlist_products_audit" for relation "tbd_users_wishlist_products" does not exist, skipping
+NOTICE:  trigger "trg_tb_carts_audit" for relation "tb_carts" does not exist, skipping
+NOTICE:  trigger "trg_tbd_carts_items_audit" for relation "tbd_carts_items" does not exist, skipping
+NOTICE:  trigger "trg_tbb_orders_audit" for relation "tbb_orders" does not exist, skipping
+NOTICE:  trigger "trg_tb_seller_orders_audit" for relation "tb_seller_orders" does not exist, skipping
+NOTICE:  trigger "trg_tbd_order_items_audit" for relation "tbd_order_items" does not exist, skipping
+NOTICE:  trigger "trg_tb_shipments_audit" for relation "tb_shipments" does not exist, skipping
+NOTICE:  trigger "trg_tb_order_cancellations_audit" for relation "tb_order_cancellations" does not exist, skipping
+NOTICE:  trigger "trg_tbd_user_payment_methods_audit" for relation "tbd_user_payment_methods" does not exist, skipping
+NOTICE:  trigger "trg_tbc_payment_methods_types_audit" for relation "tbc_payment_methods_types" does not exist, skipping
+NOTICE:  trigger "trg_tb_payments_audit" for relation "tb_payments" does not exist, skipping
+NOTICE:  trigger "trg_tb_payment_transactions_audit" for relation "tb_payment_transactions" does not exist, skipping
+NOTICE:  trigger "trg_tb_refunds_audit" for relation "tb_refunds" does not exist, skipping
+NOTICE:  trigger "trg_tbc_gen_email_domains_audit" for relation "tbc_gen_email_domains" does not exist, skipping
+NOTICE:  trigger "trg_tbc_gen_family_names_audit" for relation "tbc_gen_family_names" does not exist, skipping
+NOTICE:  trigger "trg_tbc_gen_given_names_audit" for relation "tbc_gen_given_names" does not exist, skipping
+NOTICE:  trigger "trg_tbc_gen_phone_area_codes_audit" for relation "tbc_gen_phone_area_codes" does not exist, skipping
+NOTICE:  trigger "trg_tb_logs_immutable" for relation "tb_logs" does not exist, skipping
+NOTICE:  trigger "trg_tb_logs_no_truncate" for relation "tb_logs" does not exist, skipping
+   listo en 1 s
+>> Ejecutando 05_views.sql ...
+   listo en 0 s
+>> Ejecutando 06_roles.sql ...
+      cuenta      |    rol_asignado
+------------------+---------------------
+ marco.ramirez    | admin
+ api_ecommerce    | api_service
+ johny.neri       | buyer
+ aylin.esteban    | common
+ carlos.morales   | seller
+ angel.barrios    | superadmin
+ luis.cazarez     | support
+ pablo.reyes      | user_not_registered
+ uriel.valenzuela | user_not_registered
+(9 rows)
+
+   listo en 0 s
+--- Tablas y filas (deben ser 26) ---
+            tabla             | filas_aprox
+------------------------------+-------------
+ tb_carts                     |           5
+ tb_logs                      |       74053
+ tb_order_cancellations       |           3
+ tb_payment_transactions      |          29
+ tb_payments                  |          10
+ tb_people                    |       10231
+ tb_products                  |       15007
+ tb_refunds                   |           1
+ tb_seller_orders             |           5
+ tb_shipments                 |           5
+ tb_user_addresses            |           5
+ tb_users                     |       10240
+ tbb_orders                   |           5
+ tbc_categories               |         100
+ tbc_gen_email_domains        |          11
+ tbc_gen_family_names         |         369
+ tbc_gen_given_names          |         508
+ tbc_gen_phone_area_codes     |         145
+ tbc_payment_methods_types    |           5
+ tbd_address_components       |          35
+ tbd_carts_items              |          22
+ tbd_order_items              |          21
+ tbd_products_categories      |       22146
+ tbd_products_users_providers |       14971
+ tbd_user_payment_methods     |           5
+ tbd_users_wishlist_products  |           5
+(26 rows)
+
+ total_tablas
+--------------
+           26
+(1 row)
+
+--- Conteos exactos de las tablas principales ---
+            tabla             | count
+------------------------------+-------
+ tbb_orders                   |     5
+ tb_people                    | 10231
+ tbd_products_users_providers | 14971
+ tbd_products_categories      | 22146
+ tb_products                  | 15007
+ tb_users                     | 10240
+ tb_logs                      | 74053
+(7 rows)
+
+--- Contraseñas: ninguna debe quedar sin bcrypt ---
+   password_scheme    | usuarios | sin_bcrypt
+----------------------+----------+------------
+ legacy_md5_bcrypt    |    10239 |          0
+ legacy_sha256_bcrypt |        1 |          0
+(2 rows)
+
+--- Roles de negocio ---
+  role  | count
+--------+-------
+ buyer  |     5
+ common | 10234
+ seller |     1
+(3 rows)
+
+--- Triggers de auditoría (25) y de last_update ---
+ triggers_auditoria | triggers_last_update
+--------------------+----------------------
+                 25 |                   18
+(1 row)
+
+--- Vistas ---
+ vistas
+--------
+     26
+(1 row)
+
+--- Ningún número de tarjeta completo guardado ---
+ referencias_no_tokenizadas
+----------------------------
+                          0
+(1 row)
+
+
+>> Migración terminada. Falta asignar contraseñas a las cuentas del motor:
+   sudo docker exec -it postgres_u1 psql -U admin_pg -d db_ecommerce
+   \password "marco.ramirez"    (repetir para cada cuenta y para api_ecommerce)
+carlos@srv2036562:~/u3_sql$

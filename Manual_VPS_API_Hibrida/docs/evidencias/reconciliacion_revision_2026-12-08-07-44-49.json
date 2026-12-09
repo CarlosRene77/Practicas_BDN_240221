@@ -1,0 +1,115 @@
+{
+  "aplicado": false,
+  "fecha": "2026-12-08T07:44:49.607Z",
+  "colecciones": {
+    "col_users_adress": {
+      "revisados": 10,
+      "huerfanos": 5,
+      "detalle": [
+        {
+          "id": "6b00bd0114485f10c44e5242",
+          "motivo": "user_id=5 no existe en tb_users"
+        },
+        {
+          "id": "6b00bd0114485f10c44e5243",
+          "motivo": "user_id=6 no existe en tb_users"
+        },
+        {
+          "id": "6b00bd0114485f10c44e5244",
+          "motivo": "user_id=7 no existe en tb_users"
+        },
+        {
+          "id": "6b00bd0114485f10c44e5245",
+          "motivo": "user_id=8 no existe en tb_users"
+        },
+        {
+          "id": "6b00bd0114485f10c44e5246",
+          "motivo": "user_id=9 no existe en tb_users"
+        }
+      ]
+    },
+    "col_products_reviews": {
+      "revisados": 16,
+      "huerfanos": 5,
+      "detalle": [
+        {
+          "id": "6b00bd0114485f10c44e524c",
+          "motivo": "user_id=5 no existe en tb_users"
+        },
+        {
+          "id": "6b00bd0114485f10c44e524d",
+          "motivo": "user_id=6 no existe en tb_users"
+        },
+        {
+          "id": "6b00bd0114485f10c44e524e",
+          "motivo": "user_id=7 no existe en tb_users"
+        },
+        {
+          "id": "6b00bd0114485f10c44e524f",
+          "motivo": "user_id=8 no existe en tb_users"
+        },
+        {
+          "id": "6b00bd0114485f10c44e5250",
+          "motivo": "user_id=9 no existe en tb_users"
+        }
+      ]
+    },
+    "col_shipment_tracking": {
+      "revisados": 14,
+      "huerfanos": 10,
+      "detalle": [
+        {
+          "id": "6b00bd0114485f10c44e5252",
+          "motivo": "order_id=1001 no existe en tbb_orders; user_id=undefined no existe en tb_users"
+        },
+        {
+          "id": "6b00bd0114485f10c44e5253",
+          "motivo": "order_id=1002 no existe en tbb_orders; user_id=undefined no existe en tb_users"
+        },
+        {
+          "id": "6b00bd0114485f10c44e5254",
+          "motivo": "order_id=1003 no existe en tbb_orders; user_id=undefined no existe en tb_users"
+        },
+        {
+          "id": "6b00bd0114485f10c44e5255",
+          "motivo": "order_id=1004 no existe en tbb_orders; user_id=undefined no existe en tb_users"
+        },
+        {
+          "id": "6b00bd0114485f10c44e5256",
+          "motivo": "order_id=1005 no existe en tbb_orders; user_id=undefined no existe en tb_users"
+        },
+        {
+          "id": "6b00bd0114485f10c44e5257",
+          "motivo": "order_id=1006 no existe en tbb_orders; user_id=undefined no existe en tb_users"
+        },
+        {
+          "id": "6b00bd0114485f10c44e5258",
+          "motivo": "order_id=1007 no existe en tbb_orders; user_id=undefined no existe en tb_users"
+        },
+        {
+          "id": "6b00bd0114485f10c44e5259",
+          "motivo": "order_id=1008 no existe en tbb_orders; user_id=undefined no existe en tb_users"
+        },
+        {
+          "id": "6b00bd0114485f10c44e525a",
+          "motivo": "order_id=1009 no existe en tbb_orders; user_id=undefined no existe en tb_users"
+        },
+        {
+          "id": "6b00bd0114485f10c44e525b",
+          "motivo": "order_id=1010 no existe en tbb_orders; user_id=undefined no existe en tb_users"
+        }
+      ]
+    }
+  },
+  "resenas_duplicadas": {
+    "grupos": 1,
+    "ocultadas": [
+      {
+        "id": "6b00fc410f1e34d4a4673d5e",
+        "producto": 900,
+        "usuario": 4
+      }
+    ]
+  },
+  "seguimientos_pendientes": "se revisan al aplicar"
+}

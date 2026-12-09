@@ -1,0 +1,88 @@
+{
+  "$jsonSchema": {
+    "bsonType": "object",
+    "required": [
+      "product_id",
+      "user_id",
+      "rating",
+      "comment",
+      "created_at"
+    ],
+    "properties": {
+      "product_id": {
+        "bsonType": "int",
+        "minimum": 1,
+        "description": "tb_products.id"
+      },
+      "user_id": {
+        "bsonType": "int",
+        "minimum": 1,
+        "description": "tb_users.id del autor"
+      },
+      "seller_id": {
+        "bsonType": "int",
+        "minimum": 1
+      },
+      "rating": {
+        "bsonType": "int",
+        "minimum": 1,
+        "maximum": 5
+      },
+      "title": {
+        "bsonType": "string",
+        "maxLength": 120
+      },
+      "comment": {
+        "bsonType": "string",
+        "minLength": 3,
+        "maxLength": 2000
+      },
+      "images": {
+        "bsonType": "array",
+        "maxItems": 5,
+        "items": {
+          "bsonType": "string"
+        }
+      },
+      "verified_purchase": {
+        "bsonType": "bool"
+      },
+      "status": {
+        "enum": [
+          "published",
+          "hidden",
+          "deleted"
+        ],
+        "description": "hidden = moderada; deleted = baja lógica"
+      },
+      "moderation": {
+        "bsonType": "object",
+        "properties": {
+          "by": {
+            "bsonType": "int"
+          },
+          "role": {
+            "bsonType": "string"
+          },
+          "note": {
+            "bsonType": "string"
+          },
+          "at": {
+            "bsonType": "date"
+          }
+        }
+      },
+      "created_at": {
+        "bsonType": "date"
+      },
+      "updated_at": {
+        "bsonType": "date"
+      },
+      "quarantine": {
+        "bsonType": "object"
+      }
+    }
+  },
+  "validationLevel": "moderate",
+  "validationAction": "error"
+}

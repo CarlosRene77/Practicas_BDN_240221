@@ -1,0 +1,166 @@
+{
+  "$jsonSchema": {
+    "bsonType": "object",
+    "anyOf": [
+      {
+        "required": [
+          "fecha_hora",
+          "operacion",
+          "usuario",
+          "rol",
+          "ip",
+          "coleccion",
+          "documento",
+          "descripcion",
+          "estado"
+        ]
+      },
+      {
+        "required": [
+          "event_id",
+          "occurred_at",
+          "engine",
+          "source",
+          "collection",
+          "operation",
+          "outcome",
+          "actor_role",
+          "description"
+        ],
+        "properties": {
+          "event_id": {
+            "bsonType": "string"
+          },
+          "request_id": {
+            "bsonType": [
+              "string",
+              "null"
+            ]
+          },
+          "job_id": {
+            "bsonType": [
+              "string",
+              "null"
+            ]
+          },
+          "occurred_at": {
+            "bsonType": "date"
+          },
+          "engine": {
+            "enum": [
+              "mongodb",
+              "api",
+              "graphql"
+            ]
+          },
+          "source": {
+            "enum": [
+              "api",
+              "graphql",
+              "simulation",
+              "migration",
+              "reconciliation"
+            ]
+          },
+          "collection": {
+            "bsonType": "string"
+          },
+          "record_id": {
+            "bsonType": [
+              "string",
+              "null"
+            ]
+          },
+          "operation": {
+            "enum": [
+              "CREATE",
+              "READ",
+              "UPDATE",
+              "DELETE",
+              "AUTH",
+              "SIMULATION",
+              "OTHER"
+            ]
+          },
+          "method": {
+            "bsonType": [
+              "string",
+              "null"
+            ]
+          },
+          "endpoint": {
+            "bsonType": [
+              "string",
+              "null"
+            ]
+          },
+          "actor_id": {
+            "bsonType": [
+              "int",
+              "long",
+              "null"
+            ]
+          },
+          "actor_role": {
+            "enum": [
+              "superadmin",
+              "admin",
+              "seller",
+              "buyer",
+              "support",
+              "common",
+              "not_registered",
+              "technical"
+            ]
+          },
+          "ip": {
+            "bsonType": [
+              "string",
+              "null"
+            ]
+          },
+          "before": {
+            "bsonType": [
+              "object",
+              "null"
+            ]
+          },
+          "after": {
+            "bsonType": [
+              "object",
+              "null"
+            ]
+          },
+          "outcome": {
+            "enum": [
+              "SUCCESS",
+              "DENIED",
+              "ERROR",
+              "PENDING"
+            ]
+          },
+          "http_status": {
+            "bsonType": [
+              "int",
+              "null"
+            ]
+          },
+          "description": {
+            "bsonType": "string",
+            "maxLength": 2000
+          },
+          "duration_ms": {
+            "bsonType": [
+              "int",
+              "long",
+              "double",
+              "null"
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "validationLevel": "moderate",
+  "validationAction": "error"
+}

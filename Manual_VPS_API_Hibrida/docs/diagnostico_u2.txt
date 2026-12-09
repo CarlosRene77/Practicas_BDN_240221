@@ -1,0 +1,324 @@
+
+================ MONGODB: colecciones, validadores, índices, vistas y roles ================
+test> 
+test> | | | | | | | | | | | | | | | | | | | | | | | | | | | | | | | | | 
+##### BASE: ecommerce
+
+--- COLECCIÓN col_products_reviews: 16 documentos
+Validador (validationLevel=strict, validationAction=error):
+{"$jsonSchema":{"bsonType":"object","required":["product_id","user_id","rating","comment","created_at"],"properties":{"product_id":{"bsonType":"int"},"user_id":{"bsonType":"int"},"seller_id":{"bsonType":"int"},"rating":{"bsonType":"int","minimum":1,"maximum":5},"comment":{"bsonType":"string"},"created_at":{"bsonType":"date"}}}}
+Índices: [{"name":"_id_","key":{"_id":1},"unique":false},{"name":"product_id_1_created_at_-1","key":{"product_id":1,"created_at":-1},"unique":false},{"name":"comment_text","key":{"_fts":"text","_ftsx":1},"unique":false}]
+Ejemplo: {"_id":{"$oid":"6b00bd0114485f10c44e5248"},"product_id":100,"user_id":1,"rating":5,"comment":"Excelente producto, llegó rápido","images":[],"created_at":{"$date":"2026-11-20T21:34:57.295Z"}}
+Ejemplo: {"_id":{"$oid":"6b00bd0114485f10c44e5249"},"product_id":100,"user_id":2,"rating":4,"comment":"Muy bueno, aunque tardó","images":[],"created_at":{"$date":"2026-11-20T21:34:57.295Z"}}
+Referencias usadas: {"user_id":{"distintos":10,"min":1,"max":10},"product_id":{"distintos":13,"min":7,"max":9901},"seller_id":{"distintos":2,"min":1,"max":2}}
+
+--- COLECCIÓN col_shipment_tracking: 10 documentos
+Validador (validationLevel=strict, validationAction=error):
+{"$jsonSchema":{"bsonType":"object","required":["order_id","user_id","status","events"],"properties":{"order_id":{"bsonType":"int"},"user_id":{"bsonType":"int"},"status":{"enum":["preparando","en_transito","entregado","devuelto"]},"events":{"bsonType":"array"}}}}
+Índices: [{"name":"_id_","key":{"_id":1},"unique":false},{"name":"order_id_1","key":{"order_id":1},"unique":true}]
+Ejemplo: {"_id":{"$oid":"6b00bd0114485f10c44e5252"},"order_id":1001,"tracking_number":"TRK1001","carrier":"DHL","status":"en_transito","events":[{"timestamp":{"$date":"2026-11-20T21:34:57.298Z"},"location":"Puebla","description":"En camino"}]}
+Ejemplo: {"_id":{"$oid":"6b00bd0114485f10c44e5253"},"order_id":1002,"tracking_number":"TRK1002","carrier":"FedEx","status":"entregado","events":[{"timestamp":{"$date":"2026-11-20T21:34:57.298Z"},"location":"CDMX","description":"Entregado"}]}
+Referencias usadas: {"order_id":{"distintos":10,"min":1001,"max":1010}}
+
+--- COLECCIÓN col_logs: 29 documentos
+Validador (validationLevel=strict, validationAction=error):
+{"$jsonSchema":{"bsonType":"object","required":["fecha_hora","operacion","usuario","rol","ip","coleccion","documento","descripcion","estado"],"properties":{"fecha_hora":{"bsonType":"date"},"operacion":{"enum":["CREATE","READ","UPDATE","DELETE"]},"usuario":{"bsonType":"string"},"rol":{"bsonType":"string"},"ip":{"bsonType":"string"},"coleccion":{"bsonType":"string"},"documento":{"bsonType":"string"},"descripcion":{"bsonType":"string"},"estado":{"enum":["éxito","denegado"]}}}}
+Índices: [{"name":"_id_","key":{"_id":1},"unique":false},{"name":"fecha_hora_-1","key":{"fecha_hora":-1},"unique":false},{"name":"usuario_1_operacion_1","key":{"usuario":1,"operacion":1},"unique":false}]
+Ejemplo: {"_id":{"$oid":"6b00bd0114485f10c44e525c"},"action":"INSERT","collection":"col_users_adress","timestamp":{"$date":"2026-11-20T21:34:57.301Z"},"user":"rol_admin","details":{"note":"Seed inicial"}}
+Ejemplo: {"_id":{"$oid":"6b00bd0114485f10c44e525d"},"action":"INSERT","collection":"col_products_reviews","timestamp":{"$date":"2026-11-20T21:34:57.301Z"},"user":"rol_buyer","details":{"note":"Seed inicial"}}
+
+--- COLECCIÓN col_users_adress: 10 documentos
+Validador (validationLevel=strict, validationAction=error):
+{"$jsonSchema":{"bsonType":"object","required":["user_id","street","city","state","zip","country"],"properties":{"user_id":{"bsonType":"int"},"street":{"bsonType":"string"},"city":{"bsonType":"string"},"state":{"bsonType":"string"},"zip":{"bsonType":"string"},"country":{"bsonType":"string"},"is_default":{"bsonType":"bool"}}}}
+Índices: [{"name":"_id_","key":{"_id":1},"unique":false},{"name":"user_id_1","key":{"user_id":1},"unique":true}]
+Ejemplo: {"_id":{"$oid":"6b00bd0114485f10c44e523e"},"user_id":1,"street":"Av. Juárez 101","city":"Xicotepec","state":"Puebla","zip":"73000","country":"MX","is_default":true,"created_at":{"$date":"2026-11-20T21:34:57.287Z"}}
+Ejemplo: {"_id":{"$oid":"6b00bd0114485f10c44e523f"},"user_id":2,"street":"Calle 5 de Mayo 22","city":"Puebla","state":"Puebla","zip":"72000","country":"MX","is_default":true,"created_at":{"$date":"2026-11-20T21:34:57.287Z"}}
+Referencias usadas: {"user_id":{"distintos":10,"min":1,"max":10}}
+
+--- VISTA vw_user_addresses (sobre col_users_adress)
+[{"$group":{"_id":"$user_id","total_direcciones":{"$sum":1}}}]
+
+--- VISTA vw_shipments_in_transit (sobre col_shipment_tracking)
+[{"$match":{"status":"en_transito"}}]
+
+--- VISTA vw_seller_reviews (sobre col_products_reviews)
+[{"$match":{"seller_id":{"$type":"int"}}},{"$group":{"_id":"$seller_id","total":{"$sum":1},"promedio":{"$avg":"$rating"}}}]
+
+--- VISTA vw_public_reviews (sobre col_products_reviews)
+[{"$match":{"rating":{"$gte":4}}},{"$project":{"product_id":1,"rating":1,"comment":1,"created_at":1}}]
+
+--- VISTA vw_logs_denied (sobre col_logs)
+[{"$match":{"estado":"denegado"}}]
+
+--- ROLES PERSONALIZADOS en ecommerce
+dbx.getRoles({ ... rue }).forEach is not a function
+
+test> 
+##### USUARIOS DE MONGODB (sin contraseñas)
+
+test> {"user":"superadmin","db":"admin","roles":[{"role":"root","db":"admin"}]}
+{"user":"seller1","db":"ecommerce","roles":[{"role":"rol_seller","db":"ecommerce"}]}
+{"user":"buyer1","db":"ecommerce","roles":[{"role":"rol_buyer","db":"ecommerce"}]}
+{"user":"support1","db":"ecommerce","roles":[{"role":"rol_support","db":"ecommerce"}]}
+{"user":"common1","db":"ecommerce","roles":[{"role":"rol_common","db":"ecommerce"}]}
+{"user":"guest1","db":"ecommerce","roles":[{"role":"rol_not_registered","db":"ecommerce"}]}
+{"user":"admin1","db":"ecommerce","roles":[{"role":"rol_admin","db":"ecommerce"}]}
+{"user":"marco.ramirez","db":"admin","roles":[{"role":"root","db":"admin"}]}
+
+test> 
+================ GRAPHQL: variables de entorno del contenedor (solo nombres o valores no secretos) ================
+MONGO_URI=mongodb://marco.ramirez:********@mongodb:27017/ecommerce?authSource=admin
+PORT=4000
+
+Compose: /home/luis/Manual_VPS_BDs_NoSQL/Manual_VPS_BDs_NoSQL/docker-compose.yml  Servicio: graphql
+
+================ GRAPHQL: archivos dentro del contenedor ================
+/app
+total 92
+drwxr-xr-x    1 root     root          4096 Nov 21 21:03 .
+drwxr-xr-x    1 root     root          4096 Dec  2 22:57 ..
+drwxr-xr-x  121 root     root          4096 Nov 20 08:09 node_modules
+-rw-r--r--    1 root     root         73480 Nov 20 08:09 package-lock.json
+-rw-rw-r--    1 root     root           263 Nov 20 08:02 package.json
+drwxr-xr-x    2 root     root          4096 Nov 21 21:03 src
+./src/resolvers.js
+./src/typeDefs.js
+./src/index.js
+./package.json
+
+================ GRAPHQL: código (package.json, esquema y resolvers) ================
+
+--- ./src/resolvers.js
+import { ObjectId } from 'mongodb';
+
+export default (db) => {
+  const reviews = db.collection('col_products_reviews');
+  const logs = db.collection('col_logs');
+
+  const registrarAuditoria = async ({
+    operacion, id, ip, datosAntes = null, datosDespues = null
+  }) => {
+    await logs.insertOne({
+      fecha_hora: new Date(),
+      operacion,
+      usuario: 'graphql_user',
+      rol: 'api',
+      ip: ip || 'desconocida',
+      coleccion: 'col_products_reviews',
+      documento: id.toString(),
+      descripcion: `Reseña ${operacion} vía GraphQL`,
+      estado: 'éxito',
+      datos_antes: datosAntes,
+      datos_despues: datosDespues
+    });
+  };
+
+  return {
+    Query: {
+      reviewsByProduct: async (_, { product_id, minRating = 0 }, context) => {
+        const resultado = await reviews.find({
+          product_id,
+          rating: { $gte: minRating }
+        }).toArray();
+
+        await registrarAuditoria({
+          operacion: 'READ',
+          id: 'consulta_reviewsByProduct',
+          ip: context.clientIp,
+          datosDespues: { total: resultado.length, product_id, minRating }
+        });
+        return resultado;
+      },
+
+      reviewsPaginated: async (_, { product_id, page, pageSize }, context) => {
+        const total = await reviews.countDocuments({ product_id });
+        const items = await reviews.find({ product_id })
+          .skip((page - 1) * pageSize).limit(pageSize).toArray();
+
+        await registrarAuditoria({
+          operacion: 'READ',
+          id: 'consulta_reviewsPaginated',
+          ip: context.clientIp,
+          datosDespues: { total, product_id, page, pageSize }
+        });
+        return { total, items };
+      },
+
+      allReviews: async (_, __, context) => {
+        const resultado = await reviews.find().toArray();
+
+        await registrarAuditoria({
+          operacion: 'READ',
+          id: 'consulta_allReviews',
+          ip: context.clientIp,
+          datosDespues: { total: resultado.length }
+        });
+        return resultado;
+      },
+
+      userAddresses: async (_, { user_id }) =>
+        db.collection('col_users_adress').find({ user_id }).toArray()
+    },
+
+    Mutation: {
+      createReview: async (_, args, context) => {
+        const doc = { ...args, created_at: new Date() };
+        const result = await reviews.insertOne(doc);
+        await registrarAuditoria({
+          operacion: 'CREATE',
+          id: result.insertedId,
+          ip: context.clientIp,
+          datosDespues: doc
+        });
+        return { _id: result.insertedId, ...doc };
+      },
+
+      updateReview: async (_, { id, ...changes }, context) => {
+        if (!ObjectId.isValid(id)) throw new Error('ID inválido');
+        const actual = await reviews.findOne({ _id: new ObjectId(id) });
+        if (!actual) throw new Error('Reseña no encontrada');
+        const datosAntes = { ...actual };
+
+        const updates = {};
+        if (changes.rating !== undefined && changes.rating !== null)
+          updates.rating = changes.rating;
+        if (changes.comment !== undefined && changes.comment !== null)
+          updates.comment = changes.comment;
+        if (!Object.keys(updates).length)
+          throw new Error('Debes indicar rating o comment');
+
+        await reviews.updateOne(
+          { _id: actual._id },
+          { $set: updates }
+        );
+        const actualizado = await reviews.findOne({ _id: actual._id });
+
+        await registrarAuditoria({
+          operacion: 'UPDATE',
+          id: actual._id,
+          ip: context.clientIp,
+          datosAntes: datosAntes,
+          datosDespues: actualizado
+        });
+        return actualizado;
+      },
+
+      deleteReview: async (_, { id }, context) => {
+        if (!ObjectId.isValid(id)) throw new Error('ID inválido');
+        const actual = await reviews.findOne({ _id: new ObjectId(id) });
+        if (!actual) throw new Error('Reseña no encontrada');
+
+        const result = await reviews.deleteOne({ _id: actual._id });
+        if (result.deletedCount !== 1)
+          throw new Error('No se pudo eliminar la reseña');
+
+        await registrarAuditoria({
+          operacion: 'DELETE',
+          id: actual._id,
+          ip: context.clientIp,
+          datosAntes: actual
+        });
+        return true;
+      }
+    }
+  };
+};
+
+--- ./src/typeDefs.js
+export default `#graphql
+  type Review {
+    _id: ID
+    product_id: Int
+    user_id: Int
+    seller_id: Int
+    rating: Int
+    comment: String
+    created_at: String
+  }
+
+  type Address {
+    _id: ID
+    user_id: Int
+    street: String
+    city: String
+    state: String
+    zip: String
+    country: String
+  }
+
+  type Query {
+    reviewsByProduct(product_id: Int!, minRating: Int): [Review]
+    reviewsPaginated(product_id: Int!, page: Int!, pageSize: Int!): ReviewPage
+    allReviews: [Review]
+    userAddresses(user_id: Int!): [Address]
+  }
+
+  type ReviewPage {
+    total: Int
+    items: [Review]
+  }
+
+  type Mutation {
+    createReview(
+      product_id: Int!
+      user_id: Int!
+      seller_id: Int
+      rating: Int!
+      comment: String!
+    ): Review
+
+    updateReview(
+      id: ID!
+      rating: Int
+      comment: String
+    ): Review
+
+    deleteReview(id: ID!): Boolean
+  }
+`;
+
+--- ./src/index.js
+import { ApolloServer } from '@apollo/server';
+import { startStandaloneServer } from '@apollo/server/standalone';
+import { MongoClient } from 'mongodb';
+import typeDefs from './typeDefs.js';
+import resolvers from './resolvers.js';
+
+const uri = process.env.MONGO_URI;
+const client = new MongoClient(uri);
+
+await client.connect();
+const db = client.db('ecommerce');
+console.log('Conectado a MongoDB');
+
+const server = new ApolloServer({
+  typeDefs,
+  resolvers: resolvers(db)
+});
+
+const { url } = await startStandaloneServer(server, {
+  listen: { port: 4000, host: '0.0.0.0' },
+  context: async ({ req }) => ({
+    clientIp: req.socket.remoteAddress || 'desconocida'
+  })
+});
+
+console.log(`GraphQL listo en ${url}`);
+
+--- ./package.json
+{
+  "name": "graphql-ecommerce",
+  "version": "1.0.0",
+  "main": "src/index.js",
+  "type": "module",
+  "scripts": {
+    "start": "node src/index.js"
+  },
+  "dependencies": {
+    "@apollo/server": "^4.10.0",
+    "graphql": "^16.8.1",
+    "mongodb": "^6.3.0"
+  }
+}
+
+================ FIN ================

@@ -1,0 +1,110 @@
+{
+  "$jsonSchema": {
+    "bsonType": "object",
+    "required": [
+      "order_id",
+      "user_id",
+      "status",
+      "events"
+    ],
+    "properties": {
+      "order_id": {
+        "bsonType": "int",
+        "minimum": 1,
+        "description": "tbb_orders.id"
+      },
+      "seller_order_id": {
+        "bsonType": "int",
+        "description": "tb_seller_orders.id"
+      },
+      "shipment_id": {
+        "bsonType": "int",
+        "description": "tb_shipments.id"
+      },
+      "user_id": {
+        "bsonType": "int",
+        "description": "comprador (tbb_orders.user_id)"
+      },
+      "seller_id": {
+        "bsonType": "int"
+      },
+      "carrier": {
+        "bsonType": "string",
+        "maxLength": 100
+      },
+      "tracking_number": {
+        "bsonType": "string",
+        "maxLength": 150
+      },
+      "status": {
+        "enum": [
+          "preparando",
+          "en_transito",
+          "entregado",
+          "devuelto",
+          "cancelado"
+        ]
+      },
+      "estimated_delivery": {
+        "bsonType": "date"
+      },
+      "events": {
+        "bsonType": "array",
+        "items": {
+          "bsonType": "object",
+          "required": [
+            "timestamp",
+            "description"
+          ],
+          "properties": {
+            "timestamp": {
+              "bsonType": "date"
+            },
+            "status": {
+              "enum": [
+                "preparando",
+                "en_transito",
+                "entregado",
+                "devuelto",
+                "cancelado"
+              ]
+            },
+            "location": {
+              "bsonType": "string"
+            },
+            "description": {
+              "bsonType": "string"
+            },
+            "by": {
+              "bsonType": "int"
+            },
+            "role": {
+              "bsonType": "string"
+            },
+            "request_id": {
+              "bsonType": "string"
+            },
+            "correction": {
+              "bsonType": "bool"
+            }
+          }
+        }
+      },
+      "request_id": {
+        "bsonType": "string",
+        "description": "Solicitud que creó el seguimiento (idempotencia)"
+      },
+      "created_at": {
+        "bsonType": "date"
+      },
+      "updated_at": {
+        "bsonType": "date"
+      },
+      "quarantine": {
+        "bsonType": "object"
+      }
+    }
+  },
+  "validationLevel": "moderate",
+  "validationAction": "error"
+}

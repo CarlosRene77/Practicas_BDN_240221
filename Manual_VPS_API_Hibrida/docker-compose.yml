@@ -1,0 +1,11 @@
+# Docker Compose de la Unidad 3 (punto de entrada en la raíz de la entrega).
+# La definición real está en deploy/docker-compose.yml (servicios api_u3 y graphql_u3),
+# que se une a la red del stack existente del VPS (PostgreSQL, pgAdmin, MongoDB, Mongo Express)
+# sin modificarlo. Requiere Docker Compose 2.20 o posterior.
+#
+#   sudo docker compose up -d --build     # desde esta carpeta o desde deploy/
+#   sudo docker compose ps
+#
+# Nunca usar "docker compose down -v": borraría volúmenes con datos.
+include:
+  - deploy/docker-compose.yml
