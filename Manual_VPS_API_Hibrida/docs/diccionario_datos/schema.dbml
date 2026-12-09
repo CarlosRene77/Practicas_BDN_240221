@@ -1,0 +1,333 @@
+// Modelo relacional · db_ecommerce · Unidad 3 (PostgreSQL 15)
+
+Table tb_users [note: 'Cuentas de las personas que usan la tienda en línea. Cada renglón es una cuenta con la que alguien entra al sistema: su correo, su nombre de usuario, su contraseña protegida y el tipo de usuario que es (comprador, vendedor, soporte, administrador, etc.).'] {
+  id integer [pk, increment]
+  email "character varying(100)" [not null, unique]
+  nick "character varying(50)" [not null, unique]
+  password_hash "character varying(255)" [not null]
+  creation_date "timestamp without time zone" [not null, default: `CURRENT_TIMESTAMP`]
+  last_update "timestamp without time zone"
+  last_login "timestamp without time zone"
+  status boolean [not null, default: `true`]
+  role "character varying(20)" [not null, default: `'common'::character varying`]
+  password_scheme "character varying(30)" [not null, default: `'bcrypt'::character varying`]
+  token_version integer [not null, default: `0`]
+}
+
+Table tb_people [note: 'Datos personales del dueño de cada cuenta: nombre, apellidos, fecha de nacimiento, género, país y teléfono. Se guardan aparte de la cuenta para separar "cómo entra al sistema" de "quién es la persona".'] {
+  person_id bigint [pk, increment]
+  user_id integer [unique]
+  courtesy_title "character varying(20)"
+  given_names "character varying(150)" [not null]
+  family_names "character varying(150)"
+  birth_date date
+  gender "character varying(20)" [not null, default: `'Prefiero no decirlo'::character varying`]
+  country_code "character(2)"
+  phone "character varying(25)"
+  status boolean [default: `true`]
+  creation_date "timestamp without time zone" [default: `CURRENT_TIMESTAMP`]
+  last_update "timestamp without time zone" [default: `CURRENT_TIMESTAMP`]
+}
+
+Table tb_user_addresses [note: 'Domicilios a donde se entregan los pedidos. Cuando alguien compra, se guarda aquí una copia del domicilio elegido, para que el pedido conserve la dirección exacta aunque después el cliente la cambie.'] {
+  id bigint [pk, increment]
+  user_id integer [not null]
+  address_label "character varying(100)" [not null]
+  recipient_name "character varying(150)"
+  recipient_phone "character varying(25)"
+  delivery_instructions "character varying(500)"
+  latitude "numeric(10,7)"
+  longitude "numeric(10,7)"
+  is_default boolean [not null, default: `false`]
+  status boolean [not null, default: `true`]
+  creation_date "timestamp without time zone" [not null, default: `CURRENT_TIMESTAMP`]
+  last_update "timestamp without time zone"
+}
+
+Table tbd_address_components [note: 'Las partes de cada domicilio guardadas por separado (país, estado, municipio, colonia, calle, número y código postal), acomodadas de lo general a lo particular.'] {
+  id bigint [pk, unique, increment]
+  address_id bigint [not null, unique]
+  value "character varying(255)" [not null]
+  component_type "character varying(50)" [not null]
+  status boolean [not null, default: `true`]
+  address_sup_id bigint
+  creation_date "timestamp without time zone" [not null, default: `CURRENT_TIMESTAMP`]
+  last_update "timestamp without time zone"
+}
+
+Table tbc_categories [note: 'Lista de categorías para clasificar los productos (por ejemplo: Electrónica, Hogar, Ropa). Una categoría puede estar dentro de otra, como "Audífonos" dentro de "Electrónica".'] {
+  id integer [pk, increment]
+  name "character varying(120)" [not null, unique]
+  description text
+  sup_id_category integer
+  status boolean [not null, default: `true`]
+  creation_date "timestamp without time zone" [not null, default: `CURRENT_TIMESTAMP`]
+  last_update "timestamp without time zone"
+}
+
+Table tb_products [note: 'Catálogo de productos que se venden: nombre, descripción, clave del producto, precio actual y cuántas piezas hay disponibles.'] {
+  id integer [pk, increment]
+  sku "character varying(50)" [not null, unique]
+  name "character varying(250)" [not null]
+  description text
+  current_price "numeric(10,2)" [not null, default: `0.00`]
+  current_stock integer [not null, default: `0`]
+  status boolean [default: `true`]
+  creation_date "timestamp without time zone" [not null, default: `CURRENT_TIMESTAMP`]
+  last_update "timestamp without time zone"
+}
+
+Table tbd_products_categories [note: 'Indica en qué categorías aparece cada producto. Un producto puede estar en varias categorías y una categoría tiene muchos productos.'] {
+  category_id integer [pk]
+  product_id integer [pk]
+  status boolean [not null, default: `true`]
+  creation_date "timestamp without time zone" [not null, default: `CURRENT_TIMESTAMP`]
+  last_update "timestamp without time zone"
+}
+
+Table tbd_products_users_providers [note: 'Indica qué vendedor ofrece cada producto. El vendedor marcado como dueño ("Owner") es el único que puede modificar ese producto.'] {
+  user_id integer [pk]
+  product_id integer [pk]
+  type_ownership "character varying(20)"
+  status boolean [not null, default: `true`]
+  available_date "timestamp without time zone" [not null]
+  creation_date "timestamp without time zone" [not null, default: `CURRENT_TIMESTAMP`]
+  last_update "timestamp without time zone"
+}
+
+Table tbd_users_wishlist_products [note: 'Lista de deseos: productos que un cliente guarda para comprarlos después.'] {
+  user_id integer [pk]
+  product_id integer [pk]
+  status boolean [not null, default: `true`]
+  creation_date "timestamp without time zone" [not null, default: `CURRENT_TIMESTAMP`]
+  last_update "timestamp without time zone"
+}
+
+Table tb_carts [note: 'Carrito de compras de cada cliente. Cada cliente tiene un solo carrito.'] {
+  id integer [pk, increment]
+  user_id integer [not null, unique]
+  status boolean [default: `true`]
+  creation_date "timestamp without time zone" [not null, default: `CURRENT_TIMESTAMP`]
+  last_update "timestamp without time zone"
+}
+
+Table tbd_carts_items [note: 'Productos que el cliente tiene en su carrito, con la cantidad de piezas y el vendedor que los surtirá.'] {
+  cart_id integer [pk]
+  provider_id integer [pk]
+  product_id integer [pk]
+  quantity integer [not null, default: `1`]
+  creation_date "timestamp without time zone" [not null, default: `CURRENT_TIMESTAMP`]
+}
+
+Table tbb_orders [note: 'Pedidos que hacen los clientes: quién compró, a qué domicilio se envía, cuántas piezas son, cuánto cuesta en total y en qué etapa va (registrado, pagado, enviado, entregado o cancelado).'] {
+  id integer [pk, increment]
+  order_key "character varying(40)" [not null, unique]
+  user_id integer [not null]
+  address_id bigint
+  total_products integer [not null]
+  total_cost "numeric(10,3)" [not null, default: `0.000`]
+  status_string "character varying(20)" [not null, default: `'Registered'::character varying`]
+  status boolean [default: `true`]
+  creation_date "timestamp without time zone" [not null, default: `CURRENT_TIMESTAMP`]
+  last_update "timestamp without time zone"
+}
+
+Table tb_seller_orders [note: 'Cuando un pedido incluye productos de varios vendedores, se divide en partes: una por vendedor. Cada renglón es la parte que debe preparar y enviar un vendedor.'] {
+  id integer [pk, increment]
+  order_id integer [not null, unique]
+  seller_id integer [not null, unique]
+  subtotal "numeric(12,2)" [not null, default: `0.00`]
+  shipping_cost "numeric(12,2)" [not null, default: `0.00`]
+  fulfillment_status "character varying(20)" [not null, default: `'Pending'::character varying`]
+  creation_date "timestamp without time zone" [not null, default: `CURRENT_TIMESTAMP`]
+  last_update "timestamp without time zone"
+}
+
+Table tbd_order_items [note: 'Productos que forman cada pedido: qué se compró, cuántas piezas y a qué precio. El nombre y el precio se copian al momento de la compra para que no cambien si después se edita el producto.'] {
+  id integer [pk, increment]
+  seller_order_id integer [not null]
+  product_id integer [not null]
+  provider_id integer [not null]
+  product_name "character varying(255)" [not null]
+  quantity integer [not null]
+  unit_price "numeric(12,2)" [not null]
+  subtotal "numeric(12,2)" [default: `((quantity)::numeric * unit_price)`]
+  creation_date "timestamp without time zone" [not null, default: `CURRENT_TIMESTAMP`]
+}
+
+Table tb_shipments [note: 'Envíos de los pedidos: qué paquetería lo lleva, número de guía, en qué estado va y las fechas de salida y entrega. El historial detallado de cada movimiento se guarda en MongoDB (col_shipment_tracking).'] {
+  id integer [pk, increment]
+  seller_order_id integer [not null]
+  carrier "character varying(100)"
+  tracking_number "character varying(150)"
+  shipment_status "character varying(20)" [not null, default: `'Pending'::character varying`]
+  shipped_at "timestamp without time zone"
+  estimated_delivery "timestamp without time zone"
+  delivered_at "timestamp without time zone"
+  shipping_notes "character varying(500)"
+  creation_date "timestamp without time zone" [not null, default: `CURRENT_TIMESTAMP`]
+  last_update "timestamp without time zone"
+}
+
+Table tb_order_cancellations [note: 'Registro de pedidos cancelados: quién pidió la cancelación, por qué, en qué estado quedó y si hay que devolverle dinero al cliente.'] {
+  id integer [pk, increment]
+  order_id integer [not null]
+  requested_by integer
+  reason "character varying(500)" [not null]
+  cancellation_status "character varying(20)" [not null, default: `'Requested'::character varying`]
+  refund_required boolean [not null, default: `false`]
+  resolution_notes "character varying(500)"
+  creation_date "timestamp without time zone" [not null, default: `CURRENT_TIMESTAMP`]
+  last_update "timestamp without time zone"
+}
+
+Table tbc_payment_methods_types [note: 'Lista de formas de pago que acepta la tienda (por ejemplo: tarjeta de crédito, tarjeta de débito, transferencia).'] {
+  id integer [pk, increment]
+  code "character varying(30)" [not null, unique]
+  description text [not null]
+  status boolean [not null, default: `true`]
+  creation_date "timestamp without time zone" [not null, default: `CURRENT_TIMESTAMP`]
+  last_update "timestamp without time zone"
+}
+
+Table tbd_user_payment_methods [note: 'Formas de pago que cada cliente guarda en su cuenta. Por seguridad nunca se guarda el número completo de la tarjeta: solo los últimos 4 dígitos y un código que entrega el procesador de pagos.'] {
+  id bigint [pk, increment]
+  user_id integer [not null]
+  payment_method_type_id integer [not null]
+  provider "character varying(60)" [not null, unique]
+  provider_method_ref "character varying(255)" [not null, unique]
+  label "character varying(100)"
+  last_four "character(4)"
+  is_default boolean [not null, default: `false`]
+  status boolean [not null, default: `true`]
+  creation_date "timestamp without time zone" [not null, default: `CURRENT_TIMESTAMP`]
+  last_update "timestamp without time zone"
+}
+
+Table tb_payments [note: 'Pagos de los pedidos: cuánto se pagó, en qué moneda, con qué forma de pago, por medio de qué procesador y si el pago se completó.'] {
+  id integer [pk, increment]
+  order_id integer [not null]
+  user_payment_method_id bigint
+  amount "numeric(12,2)" [not null]
+  currency "character(3)" [not null, default: `'MXN'::bpchar`]
+  payment_method "character varying(20)" [not null]
+  provider "character varying(50)" [unique]
+  provider_reference "character varying(150)" [unique]
+  payment_status "character varying(20)" [not null, default: `'Pending'::character varying`]
+  creation_date "timestamp without time zone" [not null, default: `CURRENT_TIMESTAMP`]
+  paid_date "timestamp without time zone"
+  last_update "timestamp without time zone"
+}
+
+Table tb_payment_transactions [note: 'Historial de lo que le pasa a cada pago, paso a paso: cuando se crea, cuando el banco lo autoriza, cuando se cobra, si falla o si se devuelve.'] {
+  id integer [pk, increment]
+  payment_id integer [not null]
+  event_type "character varying(20)" [not null]
+  amount "numeric(12,2)" [not null]
+  event_reference "character varying(150)"
+  remarks text
+  creation_date "timestamp without time zone" [not null, default: `CURRENT_TIMESTAMP`]
+}
+
+Table tb_refunds [note: 'Devoluciones de dinero a los clientes: de qué pago, cuánto, por qué motivo y en qué estado está la devolución.'] {
+  id integer [pk, increment]
+  payment_id integer [not null]
+  amount "numeric(12,2)" [not null]
+  refund_status "character varying(20)" [not null, default: `'Requested'::character varying`]
+  reason "character varying(500)" [not null]
+  provider_reference "character varying(150)"
+  requested_at "timestamp without time zone" [not null, default: `CURRENT_TIMESTAMP`]
+  processed_at "timestamp without time zone"
+  last_update "timestamp without time zone"
+}
+
+Table tbc_gen_given_names [note: 'Lista de nombres de pila de personas, por país y género, con qué tan común es cada uno. Solo se usa para inventar usuarios de prueba en la simulación (no son personas reales).'] {
+  id integer [pk, increment]
+  country_code "character(2)" [not null, unique]
+  gender "character varying(10)" [not null, unique]
+  name "character varying(60)" [not null, unique]
+  birth_year_from smallint [not null, unique]
+  birth_year_to smallint [not null]
+  weight smallint [not null, default: `1`]
+  status boolean [not null, default: `true`]
+}
+
+Table tbc_gen_family_names [note: 'Lista de apellidos por país con qué tan común es cada uno. Solo se usa para inventar usuarios de prueba.'] {
+  id integer [pk, increment]
+  country_code "character(2)" [not null, unique]
+  name "character varying(60)" [not null, unique]
+  weight smallint [not null, default: `1`]
+  status boolean [not null, default: `true`]
+}
+
+Table tbc_gen_email_domains [note: 'Lista de terminaciones de correo (como gmail.com) por país. Solo se usa para inventar correos de usuarios de prueba.'] {
+  id integer [pk, increment]
+  country_code "character(2)" [not null, unique]
+  domain "character varying(80)" [not null, unique]
+  weight smallint [not null, default: `1`]
+  status boolean [not null, default: `true`]
+}
+
+Table tbc_gen_phone_area_codes [note: 'Lista de claves lada telefónicas por país. Solo se usa para inventar teléfonos de usuarios de prueba.'] {
+  id integer [pk, increment]
+  country_code "character(2)" [not null, unique]
+  area_code "character(3)" [not null, unique]
+  weight smallint [not null, default: `1`]
+  status boolean [not null, default: `true`]
+}
+
+Table tb_logs [note: 'Bitácora o "caja negra" del sistema: guarda automáticamente quién hizo qué, cuándo, desde dónde y con qué resultado (incluso los intentos que se negaron). No se puede modificar ni borrar.'] {
+  id bigint [pk, increment]
+  event_id uuid [not null, unique, default: `gen_random_uuid()`]
+  request_id "character varying(64)"
+  job_id "character varying(64)"
+  occurred_at "timestamp with time zone" [not null, default: `now()`]
+  engine "character varying(20)" [not null, default: `'postgresql'::character varying`]
+  source "character varying(20)" [not null, default: `'trigger'::character varying`]
+  table_name "character varying(100)" [not null]
+  record_id "character varying(100)"
+  operation "character varying(20)" [not null]
+  method "character varying(10)"
+  endpoint "character varying(255)"
+  actor_id integer
+  actor_role "character varying(20)"
+  db_user "character varying(80)" [not null, default: `CURRENT_USER`]
+  ip inet
+  before_data jsonb
+  after_data jsonb
+  outcome "character varying(10)" [not null, default: `'SUCCESS'::character varying`]
+  http_status smallint
+  description text [not null]
+  duration_ms integer
+  operation_status boolean [not null, default: `true`]
+}
+
+Ref: tb_people.user_id > tb_users.id
+Ref: tb_user_addresses.user_id > tb_users.id
+Ref: tbd_address_components.address_id > tb_user_addresses.id
+Ref: tbd_address_components.(address_id, address_sup_id) > tbd_address_components.(address_id, id)
+Ref: tbc_categories.sup_id_category > tbc_categories.id
+Ref: tbd_products_categories.category_id > tbc_categories.id
+Ref: tbd_products_categories.product_id > tb_products.id
+Ref: tbd_products_users_providers.user_id > tb_users.id
+Ref: tbd_products_users_providers.product_id > tb_products.id
+Ref: tbd_users_wishlist_products.user_id > tb_users.id
+Ref: tbd_users_wishlist_products.product_id > tb_products.id
+Ref: tb_carts.user_id > tb_users.id
+Ref: tbd_carts_items.cart_id > tb_carts.id
+Ref: tbd_carts_items.(provider_id, product_id) > tbd_products_users_providers.(user_id, product_id)
+Ref: tbb_orders.user_id > tb_users.id
+Ref: tbb_orders.address_id > tb_user_addresses.id
+Ref: tb_seller_orders.order_id > tbb_orders.id
+Ref: tb_seller_orders.seller_id > tb_users.id
+Ref: tbd_order_items.seller_order_id > tb_seller_orders.id
+Ref: tbd_order_items.(provider_id, product_id) > tbd_products_users_providers.(user_id, product_id)
+Ref: tb_shipments.seller_order_id > tb_seller_orders.id
+Ref: tb_order_cancellations.order_id > tbb_orders.id
+Ref: tb_order_cancellations.requested_by > tb_users.id
+Ref: tbd_user_payment_methods.user_id > tb_users.id
+Ref: tbd_user_payment_methods.payment_method_type_id > tbc_payment_methods_types.id
+Ref: tb_payments.order_id > tbb_orders.id
+Ref: tb_payments.user_payment_method_id > tbd_user_payment_methods.id
+Ref: tb_payment_transactions.payment_id > tb_payments.id
+Ref: tb_refunds.payment_id > tb_payments.id

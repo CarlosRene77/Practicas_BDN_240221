@@ -1,0 +1,409 @@
+%%{init: {'theme': 'dark', 'themeVariables': { 'primaryColor': '#111', 'edgeLabelBackground':'#222'}}}%%
+erDiagram
+  tb_users {
+    integer id PK
+    varchar(100) email
+    varchar(50) nick
+    varchar(255) password_hash
+    timestamp creation_date
+    timestamp last_update
+    timestamp last_login
+    boolean status
+    varchar(20) role
+    varchar(30) password_scheme
+    integer token_version
+  }
+  tb_people {
+    bigint person_id PK
+    integer user_id FK
+    varchar(20) courtesy_title
+    varchar(150) given_names
+    varchar(150) family_names
+    date birth_date
+    varchar(20) gender
+    character(2) country_code
+    varchar(25) phone
+    boolean status
+    timestamp creation_date
+    timestamp last_update
+  }
+  tb_user_addresses {
+    bigint id PK
+    integer user_id FK
+    varchar(100) address_label
+    varchar(150) recipient_name
+    varchar(25) recipient_phone
+    varchar(500) delivery_instructions
+    numeric(10,7) latitude
+    numeric(10,7) longitude
+    boolean is_default
+    boolean status
+    timestamp creation_date
+    timestamp last_update
+  }
+  tbd_address_components {
+    bigint id PK
+    bigint address_id FK
+    varchar(255) value
+    varchar(50) component_type
+    boolean status
+    bigint address_sup_id FK
+    timestamp creation_date
+    timestamp last_update
+  }
+  tbc_categories {
+    integer id PK
+    varchar(120) name
+    text description
+    integer sup_id_category FK
+    boolean status
+    timestamp creation_date
+    timestamp last_update
+  }
+  tb_products {
+    integer id PK
+    varchar(50) sku
+    varchar(250) name
+    text description
+    numeric(10,2) current_price
+    integer current_stock
+    boolean status
+    timestamp creation_date
+    timestamp last_update
+  }
+  tbd_products_categories {
+    integer category_id PK
+    integer product_id PK
+    boolean status
+    timestamp creation_date
+    timestamp last_update
+  }
+  tbd_products_users_providers {
+    integer user_id PK
+    integer product_id PK
+    varchar(20) type_ownership
+    boolean status
+    timestamp available_date
+    timestamp creation_date
+    timestamp last_update
+  }
+  tbd_users_wishlist_products {
+    integer user_id PK
+    integer product_id PK
+    boolean status
+    timestamp creation_date
+    timestamp last_update
+  }
+  tb_carts {
+    integer id PK
+    integer user_id FK
+    boolean status
+    timestamp creation_date
+    timestamp last_update
+  }
+  tbd_carts_items {
+    integer cart_id PK
+    integer provider_id PK
+    integer product_id PK
+    integer quantity
+    timestamp creation_date
+  }
+  tbb_orders {
+    integer id PK
+    varchar(40) order_key
+    integer user_id FK
+    bigint address_id FK
+    integer total_products
+    numeric(10,3) total_cost
+    varchar(20) status_string
+    boolean status
+    timestamp creation_date
+    timestamp last_update
+  }
+  tb_seller_orders {
+    integer id PK
+    integer order_id FK
+    integer seller_id FK
+    numeric(12,2) subtotal
+    numeric(12,2) shipping_cost
+    varchar(20) fulfillment_status
+    timestamp creation_date
+    timestamp last_update
+  }
+  tbd_order_items {
+    integer id PK
+    integer seller_order_id FK
+    integer product_id FK
+    integer provider_id FK
+    varchar(255) product_name
+    integer quantity
+    numeric(12,2) unit_price
+    numeric(12,2) subtotal
+    timestamp creation_date
+  }
+  tb_shipments {
+    integer id PK
+    integer seller_order_id FK
+    varchar(100) carrier
+    varchar(150) tracking_number
+    varchar(20) shipment_status
+    timestamp shipped_at
+    timestamp estimated_delivery
+    timestamp delivered_at
+    varchar(500) shipping_notes
+    timestamp creation_date
+    timestamp last_update
+  }
+  tb_order_cancellations {
+    integer id PK
+    integer order_id FK
+    integer requested_by FK
+    varchar(500) reason
+    varchar(20) cancellation_status
+    boolean refund_required
+    varchar(500) resolution_notes
+    timestamp creation_date
+    timestamp last_update
+  }
+  tbc_payment_methods_types {
+    integer id PK
+    varchar(30) code
+    text description
+    boolean status
+    timestamp creation_date
+    timestamp last_update
+  }
+  tbd_user_payment_methods {
+    bigint id PK
+    integer user_id FK
+    integer payment_method_type_id FK
+    varchar(60) provider
+    varchar(255) provider_method_ref
+    varchar(100) label
+    character(4) last_four
+    boolean is_default
+    boolean status
+    timestamp creation_date
+    timestamp last_update
+  }
+  tb_payments {
+    integer id PK
+    integer order_id FK
+    bigint user_payment_method_id FK
+    numeric(12,2) amount
+    character(3) currency
+    varchar(20) payment_method
+    varchar(50) provider
+    varchar(150) provider_reference
+    varchar(20) payment_status
+    timestamp creation_date
+    timestamp paid_date
+    timestamp last_update
+  }
+  tb_payment_transactions {
+    integer id PK
+    integer payment_id FK
+    varchar(20) event_type
+    numeric(12,2) amount
+    varchar(150) event_reference
+    text remarks
+    timestamp creation_date
+  }
+  tb_refunds {
+    integer id PK
+    integer payment_id FK
+    numeric(12,2) amount
+    varchar(20) refund_status
+    varchar(500) reason
+    varchar(150) provider_reference
+    timestamp requested_at
+    timestamp processed_at
+    timestamp last_update
+  }
+  tbc_gen_given_names {
+    integer id PK
+    character(2) country_code
+    varchar(10) gender
+    varchar(60) name
+    smallint birth_year_from
+    smallint birth_year_to
+    smallint weight
+    boolean status
+  }
+  tbc_gen_family_names {
+    integer id PK
+    character(2) country_code
+    varchar(60) name
+    smallint weight
+    boolean status
+  }
+  tbc_gen_email_domains {
+    integer id PK
+    character(2) country_code
+    varchar(80) domain
+    smallint weight
+    boolean status
+  }
+  tbc_gen_phone_area_codes {
+    integer id PK
+    character(2) country_code
+    character(3) area_code
+    smallint weight
+    boolean status
+  }
+  tb_logs {
+    bigint id PK
+    uuid event_id
+    varchar(64) request_id
+    varchar(64) job_id
+    timestamptz occurred_at
+    varchar(20) engine
+    varchar(20) source
+    varchar(100) table_name
+    varchar(100) record_id
+    varchar(20) operation
+    varchar(10) method
+    varchar(255) endpoint
+    integer actor_id
+    varchar(20) actor_role
+    varchar(80) db_user
+    inet ip
+    jsonb before_data
+    jsonb after_data
+    varchar(10) outcome
+    smallint http_status
+    text description
+    integer duration_ms
+    boolean operation_status
+  }
+  col_users_adress {
+    objectId _id PK
+    int user_id FK
+    string label
+    string recipient_name
+    string phone
+    string street
+    string ext_number
+    string int_number
+    string neighborhood
+    string city
+    string state
+    string zip
+    string country
+    string references
+    object location
+    double___int location.lat
+    double___int location.lng
+    bool is_default
+    bool status
+    date created_at
+    date updated_at
+    object quarantine
+  }
+  col_products_reviews {
+    objectId _id PK
+    int product_id FK
+    int user_id FK
+    int seller_id FK
+    int rating
+    string title
+    string comment
+    array images
+    bool verified_purchase
+    enum status
+    object moderation
+    int moderation.by
+    string moderation.role
+    string moderation.note
+    date moderation.at
+    date created_at
+    date updated_at
+    object quarantine
+  }
+  col_shipment_tracking {
+    objectId _id PK
+    int order_id FK
+    int seller_order_id FK
+    int shipment_id FK
+    int user_id FK
+    int seller_id FK
+    string carrier
+    string tracking_number
+    enum status
+    date estimated_delivery
+    array events
+    date events[].timestamp
+    enum events[].status
+    string events[].location
+    string events[].description
+    int events[].by
+    string events[].role
+    string events[].request_id
+    bool events[].correction
+    string request_id
+    date created_at
+    date updated_at
+    object quarantine
+  }
+  col_logs {
+    objectId _id PK
+    string event_id
+    string___null request_id
+    string___null job_id
+    date occurred_at
+    enum engine
+    enum source
+    string collection
+    string___null record_id
+    enum operation
+    string___null method
+    string___null endpoint
+    int___long___null actor_id FK
+    enum actor_role
+    string___null ip
+    object___null before
+    object___null after
+    enum outcome
+    int___null http_status
+    string description
+    int___long___double___null duration_ms
+  }
+  tb_users ||--o{ tb_people : "user_id"
+  tb_users ||--o{ tb_user_addresses : "user_id"
+  tb_user_addresses ||--o{ tbd_address_components : "address_id"
+  tbd_address_components ||--o{ tbd_address_components : "address_id, address_sup_id"
+  tbc_categories ||--o{ tbc_categories : "sup_id_category"
+  tbc_categories ||--o{ tbd_products_categories : "category_id"
+  tb_products ||--o{ tbd_products_categories : "product_id"
+  tb_users ||--o{ tbd_products_users_providers : "user_id"
+  tb_products ||--o{ tbd_products_users_providers : "product_id"
+  tb_users ||--o{ tbd_users_wishlist_products : "user_id"
+  tb_products ||--o{ tbd_users_wishlist_products : "product_id"
+  tb_users ||--o{ tb_carts : "user_id"
+  tb_carts ||--o{ tbd_carts_items : "cart_id"
+  tbd_products_users_providers ||--o{ tbd_carts_items : "provider_id, product_id"
+  tb_users ||--o{ tbb_orders : "user_id"
+  tb_user_addresses ||--o{ tbb_orders : "address_id"
+  tbb_orders ||--o{ tb_seller_orders : "order_id"
+  tb_users ||--o{ tb_seller_orders : "seller_id"
+  tb_seller_orders ||--o{ tbd_order_items : "seller_order_id"
+  tbd_products_users_providers ||--o{ tbd_order_items : "provider_id, product_id"
+  tb_seller_orders ||--o{ tb_shipments : "seller_order_id"
+  tbb_orders ||--o{ tb_order_cancellations : "order_id"
+  tb_users ||--o{ tb_order_cancellations : "requested_by"
+  tb_users ||--o{ tbd_user_payment_methods : "user_id"
+  tbc_payment_methods_types ||--o{ tbd_user_payment_methods : "payment_method_type_id"
+  tbb_orders ||--o{ tb_payments : "order_id"
+  tbd_user_payment_methods ||--o{ tb_payments : "user_payment_method_id"
+  tb_payments ||--o{ tb_payment_transactions : "payment_id"
+  tb_payments ||--o{ tb_refunds : "payment_id"
+  tb_users ||--o{ col_users_adress : "user_id"
+  tb_products ||--o{ col_products_reviews : "product_id"
+  tb_users ||--o{ col_products_reviews : "user_id"
+  tb_users ||--o{ col_products_reviews : "seller_id"
+  tbb_orders ||--o{ col_shipment_tracking : "order_id"
+  tb_seller_orders ||--o{ col_shipment_tracking : "seller_order_id"
+  tb_shipments ||--o{ col_shipment_tracking : "shipment_id"
+  tb_users ||--o{ col_shipment_tracking : "user_id"
+  tb_users ||--o{ col_shipment_tracking : "seller_id"
+  tb_users ||--o{ col_logs : "actor_id"

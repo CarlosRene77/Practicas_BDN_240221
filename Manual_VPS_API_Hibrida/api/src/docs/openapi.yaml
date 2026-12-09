@@ -18,7 +18,10 @@ info:
     inválido · 403 rol sin permiso · 404 no existe · 409 duplicado o conflicto de referencia ·
     422 datos que no pasan validación · 503 base de datos no disponible.
 servers:
+  - url: https://peiutxj.tech
+    description: VPS del equipo (producción, HTTPS)
   - url: http://localhost:3000
+    description: Desarrollo local
 tags:
   - name: Salud
     description: Estado del servicio

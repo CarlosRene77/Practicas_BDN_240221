@@ -1,0 +1,108 @@
+{
+  "$jsonSchema": {
+    "bsonType": "object",
+    "required": [
+      "user_id",
+      "street",
+      "city",
+      "state",
+      "zip",
+      "country"
+    ],
+    "properties": {
+      "user_id": {
+        "bsonType": "int",
+        "minimum": 1,
+        "description": "tb_users.id (se valida en la API)"
+      },
+      "label": {
+        "bsonType": "string",
+        "maxLength": 60,
+        "description": "Casa, Trabajo..."
+      },
+      "recipient_name": {
+        "bsonType": "string",
+        "maxLength": 150
+      },
+      "phone": {
+        "bsonType": "string",
+        "maxLength": 25
+      },
+      "street": {
+        "bsonType": "string",
+        "minLength": 3,
+        "maxLength": 200
+      },
+      "ext_number": {
+        "bsonType": "string",
+        "maxLength": 20
+      },
+      "int_number": {
+        "bsonType": "string",
+        "maxLength": 20
+      },
+      "neighborhood": {
+        "bsonType": "string",
+        "maxLength": 120
+      },
+      "city": {
+        "bsonType": "string",
+        "minLength": 2,
+        "maxLength": 120
+      },
+      "state": {
+        "bsonType": "string",
+        "minLength": 2,
+        "maxLength": 120
+      },
+      "zip": {
+        "bsonType": "string",
+        "pattern": "^[0-9]{5}$"
+      },
+      "country": {
+        "bsonType": "string",
+        "pattern": "^[A-Z]{2}$"
+      },
+      "references": {
+        "bsonType": "string",
+        "maxLength": 500
+      },
+      "location": {
+        "bsonType": "object",
+        "properties": {
+          "lat": {
+            "bsonType": [
+              "double",
+              "int"
+            ]
+          },
+          "lng": {
+            "bsonType": [
+              "double",
+              "int"
+            ]
+          }
+        }
+      },
+      "is_default": {
+        "bsonType": "bool"
+      },
+      "status": {
+        "bsonType": "bool",
+        "description": "false = dado de baja (baja lógica)"
+      },
+      "created_at": {
+        "bsonType": "date"
+      },
+      "updated_at": {
+        "bsonType": "date"
+      },
+      "quarantine": {
+        "bsonType": "object",
+        "description": "Marcado como huérfano por la reconciliación SQL–NoSQL"
+      }
+    }
+  },
+  "validationLevel": "moderate",
+  "validationAction": "error"
+}

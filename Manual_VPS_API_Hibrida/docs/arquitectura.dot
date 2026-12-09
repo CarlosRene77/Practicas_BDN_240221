@@ -1,0 +1,27 @@
+digraph G {
+  graph [rankdir=LR, fontname="Arial", fontsize=12, nodesep=0.5, ranksep=0.8, bgcolor="white", pad=0.25, splines=spline];
+  node  [shape=box, style="rounded,filled", fontname="Arial", fontsize=11, color="#5a6b7b", fillcolor="#eef3f8", margin="0.18,0.10"];
+  edge  [fontname="Arial", fontsize=10, color="#5a6b7b", penwidth=1.3];
+
+  cliente [label="Cliente externo\nSwagger UI · Apollo Sandbox\nscript de pruebas", fillcolor="#fff7e0", color="#b08a1a"];
+  subgraph cluster_vps {
+    label="VPS Hostinger · peiutxj.tech"; color="#8899aa"; style="rounded"; fontsize=13;
+    nginx [label="Nginx + Let's Encrypt\nHTTPS :443", fillcolor="#e3f1e6", color="#3d7a4b"];
+    subgraph cluster_u3 {
+      label="Compose u3_api_hibrida (nuevo)"; color="#3d6fa3"; style="rounded,dashed";
+      api [label="api_u3 · 127.0.0.1:3000\nNode 24 · Express 5\nJWT · RBAC · Swagger\ncuentas: api_ecommerce", fillcolor="#dbe9f7", color="#3d6fa3"];
+      gql [label="graphql_u3 · 127.0.0.1:4001\nApollo Server 4\nJWT · auditoría\ncuentas: graphql_service / graphql_ecommerce", fillcolor="#dbe9f7", color="#3d6fa3"];
+    }
+    subgraph cluster_stack {
+      label="Stack existente · red manual_vps_bds_nosql_ecommerce_net"; color="#8a5a9e"; style="rounded,dashed";
+      pg [label="postgres_u1 · PostgreSQL 15\ndb_ecommerce: 26 tablas\ntb_logs + triggers + vistas", shape=box3d, fillcolor="#efe3f5", color="#8a5a9e"];
+      mg [label="mongodb_u2 · MongoDB 7\n3 colecciones + col_logs\nJSON Schema + índices", shape=box3d, fillcolor="#efe3f5", color="#8a5a9e"];
+      adm [label="pgAdmin · Mongo Express", fillcolor="#f3f3f3", fontsize=10];
+    }
+  }
+  cliente -> nginx [label=" HTTPS "];
+  nginx -> api [label=" /api/  /docs/ "];
+  nginx -> gql [label=" /graphql "];
+  api -> pg; api -> mg; gql -> pg; gql -> mg;
+  nginx -> adm [label=" /pgadmin/  /express/ ", style=dashed];
+}
