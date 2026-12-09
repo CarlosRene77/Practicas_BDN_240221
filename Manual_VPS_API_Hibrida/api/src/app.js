@@ -20,6 +20,9 @@ import { reviewsRouter } from './routes/reviews.js';
 import { trackingRouter } from './routes/tracking.js';
 import { ordersRouter } from './routes/orders.js';
 import { logsRouter } from './routes/logs.js';
+import { simulationRouter } from './routes/simulation.js';
+import { accountRouter } from './routes/account.js';
+import { paymentTypesRouter, orderPaymentsRouter, paymentsRouter, refundsRouter } from './routes/payments.js';
 
 const openapi = parse(readFileSync(new URL('./docs/openapi.yaml', import.meta.url), 'utf8'));
 openapi.servers = [{ url: config.publicBaseUrl, description: 'Servidor actual' }];
@@ -55,8 +58,14 @@ v1.use('/products/:pid/reviews', reviewsRouter);
 v1.use('/products', productsRouter);
 v1.use('/categories', categoriesRouter);
 v1.use('/orders/:oid/tracking', trackingRouter);
+v1.use('/orders/:oid/payments', orderPaymentsRouter);
 v1.use('/orders', ordersRouter);
 v1.use('/logs', logsRouter);
+v1.use('/simulation', simulationRouter);
+v1.use('/me', accountRouter);
+v1.use('/payment-method-types', paymentTypesRouter);
+v1.use('/payments', paymentsRouter);
+v1.use('/refunds', refundsRouter);
 v1.use(() => { throw notFound('Ruta no encontrada'); });
 app.use('/api/v1', v1);
 

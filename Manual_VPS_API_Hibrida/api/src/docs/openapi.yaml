@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: API E-Commerce híbrida (PostgreSQL + MongoDB)
-  version: 0.4.0
+  version: 0.6.0
   description: |
     Optativa I · Bases de Datos en la Nube · Unidad 3 · UTXJ.
 
@@ -36,6 +36,14 @@ tags:
     description: col_shipment_tracking (MongoDB), ligado a tb_shipments
   - name: Catálogo
     description: Productos (tb_products, tbd_products_users_providers, tbd_products_categories) y categorías (tbc_categories)
+  - name: Mi cuenta
+    description: Lista de deseos (tbd_users_wishlist_products), carrito (tb_carts + tbd_carts_items) y métodos de pago guardados (tbd_user_payment_methods). Roles buyer y common
+  - name: Pagos
+    description: Catálogo de tipos (tbc_payment_methods_types), pagos (tb_payments), transacciones (tb_payment_transactions) y reembolsos (tb_refunds)
+  - name: Simulación
+    description: |
+      SOLO superadmin. Genera usuarios, productos y pedidos completos (21 tablas + 3 colecciones)
+      con los catálogos tbc_gen_* y Faker. Corre en segundo plano (202) y todo queda auditado con job_id.
   - name: Bitácoras
     description: |
       Auditoría de solo lectura: tb_logs (PostgreSQL) y col_logs (MongoDB).
@@ -63,6 +71,7 @@ components:
     logOutcome: { name: outcome, in: query, schema: { type: string, enum: [SUCCESS, DENIED, ERROR, PENDING] } }
     logResource: { name: resource, in: query, description: Tabla SQL (p. ej. tbb_orders) o colección Mongo (p. ej. col_products_reviews), schema: { type: string } }
     logRequest: { name: request_id, in: query, schema: { type: string } }
+    logJob: { name: job_id, in: query, description: Eventos de una simulación, schema: { type: string } }
     logSource: { name: source, in: query, schema: { type: string, enum: [trigger, api, graphql, simulation, migration, reconciliation] } }
     logFrom: { name: from, in: query, description: 'Fecha/hora inicial ISO 8601, p. ej. 2026-12-08T00:00:00Z', schema: { type: string, format: date-time } }
     logTo: { name: to, in: query, description: Fecha/hora final ISO 8601, schema: { type: string, format: date-time } }
@@ -1128,6 +1137,7 @@ paths:
         - $ref: '#/components/parameters/logOutcome'
         - $ref: '#/components/parameters/logResource'
         - $ref: '#/components/parameters/logRequest'
+        - $ref: '#/components/parameters/logJob'
         - $ref: '#/components/parameters/logSource'
         - $ref: '#/components/parameters/logFrom'
         - $ref: '#/components/parameters/logTo'
@@ -1151,6 +1161,7 @@ paths:
         - $ref: '#/components/parameters/logOutcome'
         - $ref: '#/components/parameters/logResource'
         - $ref: '#/components/parameters/logRequest'
+        - $ref: '#/components/parameters/logJob'
         - $ref: '#/components/parameters/logSource'
         - $ref: '#/components/parameters/logFrom'
         - $ref: '#/components/parameters/logTo'
@@ -1174,6 +1185,7 @@ paths:
         - $ref: '#/components/parameters/logOutcome'
         - $ref: '#/components/parameters/logResource'
         - $ref: '#/components/parameters/logRequest'
+        - $ref: '#/components/parameters/logJob'
         - $ref: '#/components/parameters/logSource'
         - $ref: '#/components/parameters/logFrom'
         - $ref: '#/components/parameters/logTo'
@@ -1210,3 +1222,379 @@ paths:
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
         '422': { $ref: '#/components/responses/ValidationError' }
+  /api/v1/simulation/catalogs:
+    get:
+      tags: [Simulación]
+      summary: Catálogos del generador (tbc_gen_*)
+      description: Totales y valores más frecuentes de nombres, apellidos, dominios de correo y ladas. Por defecto el país con más datos.
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: country, in: query, schema: { type: string, example: US } }
+      responses:
+        '200': { description: Catálogos y límites }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /api/v1/simulation/jobs:
+    get:
+      tags: [Simulación]
+      summary: Simulaciones de esta ejecución del servidor
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Lista de jobs }
+        '403': { $ref: '#/components/responses/Forbidden' }
+    post:
+      tags: [Simulación]
+      summary: Iniciar una simulación masiva (202 Accepted)
+      description: |
+        Límites: users ≤ 500, products ≤ 1000, orders ≤ 1000 y suma ≤ 2000. Solo una a la vez (409).
+        Con el mismo seed se generan los mismos datos. Las cuentas simuladas (nick sim_*) no pueden iniciar sesión.
+        Si en el job no se piden usuarios/productos, los pedidos usan los de simulaciones anteriores.
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                users: { type: integer, minimum: 0, maximum: 500 }
+                products: { type: integer, minimum: 0, maximum: 1000 }
+                orders: { type: integer, minimum: 0, maximum: 1000 }
+                seed: { type: integer }
+                country: { type: string, description: País de los catálogos (por defecto el que tenga más datos) }
+            example: { users: 50, products: 80, orders: 150, seed: 2026 }
+      responses:
+        '202': { description: Job aceptado; consultar status_url }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '409': { description: Ya hay una simulación en curso }
+        '422': { $ref: '#/components/responses/ValidationError' }
+  /api/v1/simulation/jobs/{jobId}:
+    get:
+      tags: [Simulación]
+      summary: Avance y resultado de una simulación
+      description: Progreso, filas creadas por tabla, documentos por colección, errores, duración y operaciones por segundo.
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: jobId, in: path, required: true, schema: { type: string } }
+      responses:
+        '200': { description: Estado del job }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /api/v1/simulation/jobs/{jobId}/cancel:
+    post:
+      tags: [Simulación]
+      summary: Cancelar una simulación en curso
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: jobId, in: path, required: true, schema: { type: string } }
+      responses:
+        '200': { description: Cancelación solicitada }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { description: La simulación ya terminó }
+  /api/v1/simulation/statistics:
+    get:
+      tags: [Simulación]
+      summary: Estadísticas de los datos simulados (ambos motores)
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Totales por tabla, pedidos por estado, ventas, documentos Mongo y eventos de auditoría }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /api/v1/me/wishlist:
+    get:
+      tags: [Mi cuenta]
+      summary: Mi lista de deseos
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: 'Productos guardados' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+    post:
+      tags: [Mi cuenta]
+      summary: Agregar a la lista de deseos
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                product_id: { type: integer }
+            example: { product_id: 7349 }
+      responses:
+        '201': { description: 'Agregado' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { description: 'Ya estaba en la lista' }
+  /api/v1/me/wishlist/{productId}:
+    delete:
+      tags: [Mi cuenta]
+      summary: Quitar de la lista de deseos (baja lógica)
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: productId, in: path, required: true, schema: { type: integer } }
+      responses:
+        '200': { description: 'Quitado' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /api/v1/me/cart:
+    get:
+      tags: [Mi cuenta]
+      summary: Ver mi carrito
+      description: 'Subtotal y avisos si un producto ya no está disponible o no alcanza la existencia.'
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: 'Carrito' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /api/v1/me/cart/items:
+    post:
+      tags: [Mi cuenta]
+      summary: Agregar producto al carrito
+      description: 'Si ya estaba, suma la cantidad. provider_id opcional (por defecto el vendedor Owner).'
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                product_id: { type: integer }
+                provider_id: { type: integer }
+                quantity: { type: integer, minimum: 1, maximum: 99 }
+            example: { product_id: 7349, quantity: 2 }
+      responses:
+        '201': { description: 'Carrito actualizado' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { description: 'Sin existencias suficientes' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+  /api/v1/me/cart/items/{productId}:
+    patch:
+      tags: [Mi cuenta]
+      summary: Cambiar cantidad
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: productId, in: path, required: true, schema: { type: integer } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                quantity: { type: integer, minimum: 1, maximum: 99 }
+            example: { quantity: 3 }
+      responses:
+        '200': { description: 'Carrito actualizado' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    delete:
+      tags: [Mi cuenta]
+      summary: Quitar producto del carrito
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: productId, in: path, required: true, schema: { type: integer } }
+      responses:
+        '200': { description: 'Carrito actualizado' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /api/v1/me/payment-methods:
+    get:
+      tags: [Mi cuenta]
+      summary: Mis métodos de pago
+      description: 'Nunca devuelve el token del proveedor ni números de tarjeta.'
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: 'Métodos activos' }
+    post:
+      tags: [Mi cuenta]
+      summary: Guardar método de pago (token del proveedor)
+      description: 'provider_method_ref debe ser un token tok_...; si se envía un número de tarjeta se rechaza con 422 y no se guarda. Máximo 5.'
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                payment_method_type_id: { type: integer }
+                provider: { type: string }
+                provider_method_ref: { type: string, example: tok_visa_4242abcd }
+                label: { type: string }
+                last_four: { type: string, example: "4242" }
+                is_default: { type: boolean }
+            example: { payment_method_type_id: 2, provider: BANCO_SIMULADO, provider_method_ref: tok_visa_4242abcd, label: Visa personal, last_four: "4242" }
+      responses:
+        '201': { description: 'Guardado' }
+        '409': { description: 'Máximo 5 métodos' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+  /api/v1/me/payment-methods/{id}:
+    patch:
+      tags: [Mi cuenta]
+      summary: Cambiar etiqueta o marcar como predeterminado
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                label: { type: string }
+                is_default: { type: boolean, enum: [true] }
+            example: { is_default: true }
+      responses:
+        '200': { description: 'Actualizado' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    delete:
+      tags: [Mi cuenta]
+      summary: Dar de baja un método de pago (lógica)
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        '200': { description: 'Dado de baja' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /api/v1/payment-method-types:
+    get:
+      tags: [Pagos]
+      summary: Tipos de método de pago
+      description: 'Público. Admin y superadmin también ven los inactivos.'
+      security: []
+      responses:
+        '200': { description: 'Catálogo' }
+    post:
+      tags: [Pagos]
+      summary: Crear tipo de método de pago (admin)
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                code: { type: string, example: PAYPAL }
+                description: { type: string }
+            example: { code: PAYPAL, description: Monedero PayPal }
+      responses:
+        '201': { description: 'Creado' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '409': { description: 'Código duplicado' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+  /api/v1/payment-method-types/{id}:
+    patch:
+      tags: [Pagos]
+      summary: Editar o desactivar un tipo (admin)
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                description: { type: string }
+                status: { type: boolean }
+            example: { status: false }
+      responses:
+        '200': { description: 'Actualizado' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /api/v1/orders/{oid}/payments:
+    get:
+      tags: [Pagos]
+      summary: Pagos de un pedido (con transacciones y reembolsos)
+      description: 'Comprador dueño o personal. El vendedor no ve los pagos.'
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: oid, in: path, required: true, schema: { type: integer } }
+      responses:
+        '200': { description: 'Pagos' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    post:
+      tags: [Pagos]
+      summary: Pagar mi pedido (pasarela simulada)
+      description: 'Solo el comprador dueño y solo si el pedido está Registered. Registra Created, Authorized y Captured; el pedido pasa a Payed.'
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: oid, in: path, required: true, schema: { type: integer } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                user_payment_method_id: { type: integer, description: Opcional; por defecto el predeterminado }
+            example: {}
+      responses:
+        '201': { description: 'Pago aplicado' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { description: 'El pedido no está Registered o ya tiene pago' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+  /api/v1/payments/{id}:
+    get:
+      tags: [Pagos]
+      summary: Detalle de un pago
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        '200': { description: 'Pago con transacciones y reembolsos' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /api/v1/payments/{id}/refunds:
+    post:
+      tags: [Pagos]
+      summary: Solicitar reembolso (support, admin)
+      description: 'El monto no puede superar lo pagado menos los reembolsos vigentes.'
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                amount: { type: number }
+                reason: { type: string }
+            example: { amount: 100.00, reason: Producto llegó dañado }
+      responses:
+        '201': { description: 'Reembolso Requested' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { description: 'El pago no admite reembolso' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+  /api/v1/refunds/{id}:
+    get:
+      tags: [Pagos]
+      summary: Consultar reembolso
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        '200': { description: 'Reembolso' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    patch:
+      tags: [Pagos]
+      summary: Resolver reembolso (admin)
+      description: 'Requested → Processing, Completed o Rejected; Processing → Completed o Failed. Al completarse, el pago pasa a Refunded o PartiallyRefunded.'
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                status: { type: string, enum: [Processing, Completed, Rejected, Failed] }
+            example: { status: Completed }
+      responses:
+        '200': { description: 'Actualizado' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { description: 'Transición no permitida' }

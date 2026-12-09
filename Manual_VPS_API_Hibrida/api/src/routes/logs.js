@@ -30,6 +30,7 @@ const filtersSchema = z.object({
   outcome: z.enum(OUTCOMES).optional(),
   resource: z.string().trim().min(1).max(100).optional(), // tabla SQL o colección Mongo
   request_id: z.string().trim().min(1).max(64).optional(),
+  job_id: z.string().trim().min(1).max(64).optional(),
   source: z.enum(['trigger', 'api', 'graphql', 'simulation', 'migration', 'reconciliation']).optional(),
   from: z.coerce.date().optional(),
   to: z.coerce.date().optional(),
@@ -54,6 +55,7 @@ function sqlWhere(f) {
   if (f.outcome) add('outcome = ?', f.outcome);
   if (f.resource) add('table_name = ?', f.resource);
   if (f.request_id) add('request_id = ?', f.request_id);
+  if (f.job_id) add('job_id = ?', f.job_id);
   if (f.source) add('source = ?', f.source);
   if (f.from) add('occurred_at >= ?', f.from);
   if (f.to) add('occurred_at <= ?', f.to);
@@ -89,6 +91,7 @@ function mongoFilter(f) {
   if (f.outcome) q.outcome = f.outcome;
   if (f.resource) q.collection = f.resource;
   if (f.request_id) q.request_id = f.request_id;
+  if (f.job_id) q.job_id = f.job_id;
   if (f.source) q.source = f.source;
   if (f.from || f.to) q.occurred_at = { ...(f.from ? { $gte: f.from } : {}), ...(f.to ? { $lte: f.to } : {}) };
   return q;
